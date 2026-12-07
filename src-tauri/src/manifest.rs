@@ -30,7 +30,9 @@ pub(crate) struct Layout {
 
 /// Whether `text` is the older flat-array layout.
 pub(crate) fn is_legacy(text: &str) -> bool {
-    text.trim_start_matches('\u{feff}').trim_start().starts_with('[')
+    text.trim_start_matches('\u{feff}')
+        .trim_start()
+        .starts_with('[')
 }
 
 /// Group names in display order: `listed` first, then any group an app names that is not
@@ -96,7 +98,10 @@ pub(crate) fn parse(text: &str) -> Result<Layout, String> {
             );
         }
     }
-    Ok(Layout { apps: out, groups: names })
+    Ok(Layout {
+        apps: out,
+        groups: names,
+    })
 }
 
 /// The current layout: groups in the order [`group_order`] gives (empty ones included), each
@@ -119,7 +124,8 @@ pub(crate) fn to_text(entries: &[AppEntry], listed: &[String]) -> Result<String,
         .zip(apps)
         .map(|(name, apps)| serde_json::json!({ "name": name, "apps": apps }))
         .collect();
-    serde_json::to_string_pretty(&serde_json::json!({ "groups": groups })).map_err(|e| e.to_string())
+    serde_json::to_string_pretty(&serde_json::json!({ "groups": groups }))
+        .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -191,7 +197,10 @@ mod tests {
     #[test]
     fn nested_apps_get_their_groups_back() {
         let entries = parse(&rewrite(FLAT)).unwrap().apps;
-        let by_id: Vec<(&str, &str)> = entries.iter().map(|e| (e.id.as_str(), e.group.as_str())).collect();
+        let by_id: Vec<(&str, &str)> = entries
+            .iter()
+            .map(|e| (e.id.as_str(), e.group.as_str()))
+            .collect();
         assert_eq!(by_id, [("a", "Web apps"), ("c", "Web apps"), ("b", "Docs")]);
     }
 
@@ -223,7 +232,12 @@ mod tests {
     #[test]
     fn listed_order_wins_and_apps_in_unlisted_groups_are_appended() {
         let apps = parse(FLAT).unwrap().apps;
-        let listed = ["Docs".to_string(), "Empty".to_string(), " Docs ".to_string(), String::new()];
+        let listed = [
+            "Docs".to_string(),
+            "Empty".to_string(),
+            " Docs ".to_string(),
+            String::new(),
+        ];
         assert_eq!(group_order(&listed, &apps), ["Docs", "Empty", "Web apps"]);
         let text = to_text(&apps, &listed).unwrap();
         assert_eq!(parse(&text).unwrap().groups, ["Docs", "Empty", "Web apps"]);

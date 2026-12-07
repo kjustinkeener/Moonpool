@@ -33,11 +33,11 @@ use tauri_plugin_opener::OpenerExt;
 mod autostart;
 mod control;
 mod dashboards;
-mod manifest;
 mod help;
 mod i18n;
 mod install;
 mod instance;
+mod manifest;
 mod mcp;
 mod persistence;
 mod platform;
@@ -128,36 +128,64 @@ struct AppEntry {
     #[serde(default, rename = "runAt", skip_serializing_if = "Option::is_none")]
     run_at: Option<String>,
     /// Run once at startup when a scheduled run came due while Moonpool was not running.
-    #[serde(default, rename = "runMissed", skip_serializing_if = "std::ops::Not::not")]
+    #[serde(
+        default,
+        rename = "runMissed",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
     run_missed: bool,
     /// Show a desktop notification when this app crashes, is restarted by its health
     /// check, or is given up on.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     notify: bool,
-    #[serde(default, rename = "startAtLogin", skip_serializing_if = "std::ops::Not::not")]
+    #[serde(
+        default,
+        rename = "startAtLogin",
+        skip_serializing_if = "std::ops::Not::not"
+    )]
     start_at_login: bool,
     /// Seconds to wait after Moonpool starts before launching this app at login.
-    #[serde(default, rename = "startDelay", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        rename = "startDelay",
+        skip_serializing_if = "Option::is_none"
+    )]
     start_delay: Option<u32>,
     /// What to do when the app exits by itself (not via Stop): "never" (default),
     /// "on-failure" (non-zero exit only) or "always".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     restart: Option<String>,
     /// Seconds to wait before an automatic restart (default 3).
-    #[serde(default, rename = "restartDelay", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        rename = "restartDelay",
+        skip_serializing_if = "Option::is_none"
+    )]
     restart_delay: Option<u32>,
     /// Give up after this many restarts in a row (default 5; 0 = never give up). A run that
     /// stays up for a minute resets the count.
-    #[serde(default, rename = "maxRestarts", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        rename = "maxRestarts",
+        skip_serializing_if = "Option::is_none"
+    )]
     max_restarts: Option<u32>,
     /// URL polled while the app runs; a response below 400 is healthy.
     #[serde(default, rename = "healthUrl", skip_serializing_if = "Option::is_none")]
     health_url: Option<String>,
     /// Seconds between health checks (default 30).
-    #[serde(default, rename = "healthInterval", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        rename = "healthInterval",
+        skip_serializing_if = "Option::is_none"
+    )]
     health_interval: Option<u32>,
     /// Failed checks in a row before the app is restarted (default 3).
-    #[serde(default, rename = "healthFailures", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        rename = "healthFailures",
+        skip_serializing_if = "Option::is_none"
+    )]
     health_failures: Option<u32>,
 }
 
@@ -1434,7 +1462,11 @@ fn run_log_bytes(id: String, app: AppHandle, state: State<HubState>) -> Result<S
 }
 
 #[tauri::command]
-fn set_terminal_scrollback(value: u32, app: AppHandle, state: State<HubState>) -> Result<(), String> {
+fn set_terminal_scrollback(
+    value: u32,
+    app: AppHandle,
+    state: State<HubState>,
+) -> Result<(), String> {
     update_settings(&app, &state, |settings| {
         settings.terminal_scrollback = value.max(1)
     })
@@ -1767,7 +1799,13 @@ fn save_manifest(
     let json = manifest::to_text(&entries, &groups)?;
     persistence::atomic_write(&path, json.as_bytes()).map_err(|e| e.to_string())?;
     let groups = manifest::group_order(&groups, &entries);
-    set_manifest_good(&state, manifest::Layout { apps: entries, groups });
+    set_manifest_good(
+        &state,
+        manifest::Layout {
+            apps: entries,
+            groups,
+        },
+    );
     snapshot_known_good(&app, &json);
     Ok(())
 }
@@ -1877,7 +1915,11 @@ fn save_last_alive(ms: u64) {
 }
 
 /// Whether a `runAt` time fell between `prev_alive` and `now` (local wall clock).
-fn missed_run_at(times: &[u32], now: chrono::NaiveDateTime, prev_alive: chrono::NaiveDateTime) -> bool {
+fn missed_run_at(
+    times: &[u32],
+    now: chrono::NaiveDateTime,
+    prev_alive: chrono::NaiveDateTime,
+) -> bool {
     use chrono::Duration as D;
     [now.date(), now.date() - D::days(1)].iter().any(|day| {
         times.iter().any(|m| {
@@ -1898,13 +1940,19 @@ pub(crate) fn history_text(id: &str) -> String {
         .map(|e| {
             let secs = (e.at / 1000) as i64;
             let when = chrono::DateTime::from_timestamp(secs, 0)
-                .map(|t| t.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M:%S").to_string())
+                .map(|t| {
+                    t.with_timezone(&chrono::Local)
+                        .format("%Y-%m-%d %H:%M:%S")
+                        .to_string()
+                })
                 .unwrap_or_default();
             format!("{when}  {:<8} {}", e.kind, e.detail)
         })
         .collect::<Vec<_>>()
-        .join("
-")
+        .join(
+            "
+",
+        )
 }
 
 /// Supervision state for `list`: consecutive automatic restarts, whether Moonpool gave up
@@ -1913,7 +1961,11 @@ pub(crate) fn supervision_of(id: &str) -> serde_json::Value {
     let restarts = lock(restarts()).get(id).copied().unwrap_or(0);
     let hist = get_app_history(id.to_string());
     let gave_up = hist.last().is_some_and(|e| e.kind == "gave-up");
-    let health = hist.iter().rev().find(|e| e.kind == "health").map(|e| e.detail.clone());
+    let health = hist
+        .iter()
+        .rev()
+        .find(|e| e.kind == "health")
+        .map(|e| e.detail.clone());
     serde_json::json!({ "restarts": restarts, "gaveUp": gave_up, "lastHealth": health })
 }
 
@@ -2138,18 +2190,25 @@ fn spawn_health_checker(app: AppHandle) {
                 .cloned()
                 .collect();
             let running: HashMap<String, Duration> = match state.apps.lock() {
-                Ok(a) => a.iter().map(|(k, v)| (k.clone(), v.started.elapsed())).collect(),
+                Ok(a) => a
+                    .iter()
+                    .map(|(k, v)| (k.clone(), v.started.elapsed()))
+                    .collect(),
                 Err(_) => continue,
             };
             seen.retain(|id, _| running.contains_key(id));
             for e in entries {
-                let Some(up) = running.get(&e.id) else { continue };
+                let Some(up) = running.get(&e.id) else {
+                    continue;
+                };
                 let interval = Duration::from_secs(e.health_interval.unwrap_or(30).max(1) as u64);
                 // Give a fresh start one interval before the first check.
                 if *up < interval {
                     continue;
                 }
-                let slot = seen.entry(e.id.clone()).or_insert((Instant::now() - interval, 0));
+                let slot = seen
+                    .entry(e.id.clone())
+                    .or_insert((Instant::now() - interval, 0));
                 if slot.0.elapsed() < interval {
                     continue;
                 }
@@ -2166,8 +2225,15 @@ fn spawn_health_checker(app: AppHandle) {
                 slot.1 += 1;
                 let limit = e.health_failures.unwrap_or(3).max(1);
                 if slot.1 >= limit {
-                    log_line(&app, &format!("health {}: {} failed checks, restarting", e.id, slot.1));
-                    record_history(&e.id, "health", format!("{} failed checks in a row", slot.1));
+                    log_line(
+                        &app,
+                        &format!("health {}: {} failed checks, restarting", e.id, slot.1),
+                    );
+                    record_history(
+                        &e.id,
+                        "health",
+                        format!("{} failed checks in a row", slot.1),
+                    );
                     notify_app(&app, &e.id, "Failed its health check; restarting.");
                     seen.remove(&e.id);
                     let _ = app.emit(
@@ -2355,7 +2421,15 @@ fn launch_app(
     if !automatic {
         lock(restarts()).remove(&id);
     }
-    record_history(&id, "start", if automatic { "started (automatic restart)" } else { "started" });
+    record_history(
+        &id,
+        "start",
+        if automatic {
+            "started (automatic restart)"
+        } else {
+            "started"
+        },
+    );
     wake_poller(&state);
 
     // Reader thread: pump PTY bytes to the frontend until EOF/stop, then clean up.
@@ -2877,7 +2951,10 @@ pub(crate) fn dispatch_control(app: &AppHandle, argv: &[String]) {
     let (positional, ticket) = split_ticket(argv);
 
     // A login entry firing while the hub already runs must not surface the window.
-    if positional.first().is_some_and(|a| *a == autostart::HIDDEN_FLAG) {
+    if positional
+        .first()
+        .is_some_and(|a| *a == autostart::HIDDEN_FLAG)
+    {
         return;
     }
     let action = match positional.first() {
@@ -3423,9 +3500,7 @@ fn restore_config_cmd(app: &AppHandle, positional: &[&str]) -> (&'static str, St
     if let Err(e) = commit_manifest_json(app, &path, &json) {
         return ("error", e);
     }
-    let count = manifest::parse(&json)
-        .map(|v| v.apps.len())
-        .unwrap_or(0);
+    let count = manifest::parse(&json).map(|v| v.apps.len()).unwrap_or(0);
     (
         "ok",
         format!(
@@ -4863,7 +4938,10 @@ mod missed_run_tests {
     use chrono::NaiveDate;
 
     fn at(d: u32, h: u32, m: u32) -> chrono::NaiveDateTime {
-        NaiveDate::from_ymd_opt(2026, 12, d).unwrap().and_hms_opt(h, m, 0).unwrap()
+        NaiveDate::from_ymd_opt(2026, 12, d)
+            .unwrap()
+            .and_hms_opt(h, m, 0)
+            .unwrap()
     }
 
     #[test]

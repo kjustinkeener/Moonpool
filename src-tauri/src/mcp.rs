@@ -611,15 +611,25 @@ fn format_apps(snapshot: &Value) -> String {
 fn supervision_note(snapshot: &Value, id: &str, app: &Value) -> Option<String> {
     let sup = snapshot.get("supervision").and_then(|m| m.get(id));
     let mut parts: Vec<String> = Vec::new();
-    if let Some(policy) = app.get("restart").and_then(Value::as_str).filter(|p| *p != "never") {
-        let n = sup.and_then(|s| s.get("restarts")).and_then(Value::as_u64).unwrap_or(0);
+    if let Some(policy) = app
+        .get("restart")
+        .and_then(Value::as_str)
+        .filter(|p| *p != "never")
+    {
+        let n = sup
+            .and_then(|s| s.get("restarts"))
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
         parts.push(format!("restart {policy}, {n} restarts"));
         if sup.and_then(|s| s.get("gaveUp")).and_then(Value::as_bool) == Some(true) {
             parts.push("GAVE UP".into());
         }
     }
     if app.get("healthUrl").and_then(Value::as_str).is_some() {
-        match sup.and_then(|s| s.get("lastHealth")).and_then(Value::as_str) {
+        match sup
+            .and_then(|s| s.get("lastHealth"))
+            .and_then(Value::as_str)
+        {
             Some(h) => parts.push(format!("health: {h}")),
             None => parts.push("health: no failures".into()),
         }
@@ -691,8 +701,10 @@ fn format_app_lines(snapshot: &Value) -> String {
         ));
         if let Some(note) = supervision_note(snapshot, id, a) {
             out.pop();
-            out.push_str(&format!("  [{note}]
-"));
+            out.push_str(&format!(
+                "  [{note}]
+"
+            ));
         }
     }
     if not_ready {
@@ -1925,8 +1937,14 @@ mod supervision_tests {
         let text = format_app_lines(&snap);
         let a = text.lines().find(|l| l.starts_with("a ")).unwrap();
         assert!(a.contains("restart on-failure, 3 restarts"), "{a}");
-        assert!(a.contains("GAVE UP") && a.contains("2 failed checks") && a.contains("starts at login"), "{a}");
+        assert!(
+            a.contains("GAVE UP") && a.contains("2 failed checks") && a.contains("starts at login"),
+            "{a}"
+        );
         let b = text.lines().find(|l| l.starts_with("b ")).unwrap();
-        assert!(!b.contains('['.to_string().repeat(2).as_str()) && !b.contains("restart"), "{b}");
+        assert!(
+            !b.contains('['.to_string().repeat(2).as_str()) && !b.contains("restart"),
+            "{b}"
+        );
     }
 }
