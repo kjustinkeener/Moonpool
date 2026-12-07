@@ -116,7 +116,7 @@ export const zhHant: PartialDict = {
   "settings.logRetentionMb": "每個應用程式的記錄保留量",
   "settings.logRetentionMbHint": "過往工作階段中，每個應用程式在 cli-output/ 下的 CLI 記錄總大小上限（單位 MB）。目前工作階段的記錄不會被此上限截斷或捨棄。",
   "settings.terminalScrollback": "终端回滚行数",
-  "settings.terminalScrollbackHint": "每个终端标签页保留的历史行数(1,000-100,000)。适用于之后打开的标签页。",
+  "settings.terminalScrollbackHint": "每个终端标签页保留的历史行数。适用于之后打开的标签页。",
   "settings.showInTray": "在系統匣顯示",
   "settings.showInTrayHint": "保持 Moonpool 的系統匣圖示可見。",
   "settings.showInTaskbar": "在工作列顯示",

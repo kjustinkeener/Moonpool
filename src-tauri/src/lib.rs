@@ -1436,7 +1436,7 @@ fn run_log_bytes(id: String, app: AppHandle, state: State<HubState>) -> Result<S
 #[tauri::command]
 fn set_terminal_scrollback(value: u32, app: AppHandle, state: State<HubState>) -> Result<(), String> {
     update_settings(&app, &state, |settings| {
-        settings.terminal_scrollback = value.clamp(1_000, 100_000)
+        settings.terminal_scrollback = value.max(1)
     })
     .map(|_| ())
 }

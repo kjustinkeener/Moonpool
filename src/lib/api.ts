@@ -46,7 +46,7 @@ export interface Settings {
   locale: string;
   /** Cap, MB, on the combined size of an app's PAST sessions' CLI logs (see cli-output/<app>/). */
   logRetentionMb: number;
-  /** Scrollback lines per terminal tab (1000-100000); applies to tabs opened afterwards. */
+  /** Scrollback lines per terminal tab ; applies to tabs opened afterwards. */
   terminalScrollback: number;
   /** Whether past sessions' CLI logs are kept. This session's log is always written. */
   cliLogging: boolean;

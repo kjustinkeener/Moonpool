@@ -116,7 +116,7 @@ export const zhHans: PartialDict = {
   "settings.logRetentionMb": "每个应用的日志保留量",
   "settings.logRetentionMbHint": "过往会话中，每个应用在 cli-output/ 下的 CLI 日志总大小上限（单位 MB）。当前会话的日志不会被此上限截断或丢弃。",
   "settings.terminalScrollback": "终端回滚行数",
-  "settings.terminalScrollbackHint": "每个终端标签页保留的历史行数(1,000-100,000)。适用于之后打开的标签页。",
+  "settings.terminalScrollbackHint": "每个终端标签页保留的历史行数。适用于之后打开的标签页。",
   "settings.showInTray": "在托盘中显示",
   "settings.showInTrayHint": "保持 Moonpool 的托盘图标可见。",
   "settings.showInTaskbar": "在任务栏中显示",

@@ -141,10 +141,7 @@
   }
   let scrollbackSaveTimer: ReturnType<typeof setTimeout>;
   function onScrollbackInput(e: Event) {
-    terminalScrollback = Math.min(
-      100000,
-      Math.max(1000, Number((e.target as HTMLInputElement).value) || 1000),
-    );
+    terminalScrollback = Math.max(1, Number((e.target as HTMLInputElement).value) || 1);
     clearTimeout(scrollbackSaveTimer);
     scrollbackSaveTimer = setTimeout(
       () => setTerminalScrollback(terminalScrollback).catch(() => {}),
@@ -575,8 +572,7 @@
         <input
           class="num-input"
           type="number"
-          min="1000"
-          max="100000"
+          min="1"
           step="1000"
           value={terminalScrollback}
           oninput={onScrollbackInput}

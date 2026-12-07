@@ -121,7 +121,7 @@ export const ru: PartialDict = {
   "settings.logRetentionMb": "Хранение журналов на приложение",
   "settings.logRetentionMbHint": "Лимит в МБ на общий размер журналов CLI каждого приложения в cli-output/ от прошлых сеансов. Журнал текущего сеанса этим лимитом никогда не обрезается и не удаляется.",
   "settings.terminalScrollback": "Строк прокрутки терминала",
-  "settings.terminalScrollbackHint": "Строк истории на вкладку (1000-100000). Применяется к вкладкам, открытым позже.",
+  "settings.terminalScrollbackHint": "Строк истории на вкладку. Применяется к вкладкам, открытым позже.",
   "settings.showInTray": "Показывать в трее",
   "settings.showInTrayHint": "Оставляет значок Moonpool в трее видимым.",
   "settings.showInTaskbar": "Показывать на панели задач",

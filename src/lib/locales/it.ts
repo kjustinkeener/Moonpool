@@ -120,7 +120,7 @@ export const it: PartialDict = {
   "settings.logRetentionMb": "Conservazione dei registri per app",
   "settings.logRetentionMbHint": "Limite, in MB, alla dimensione complessiva dei registri CLI di ogni app in cli-output/ delle sessioni passate. Il registro della sessione corrente non viene mai troncato né eliminato da questo limite.",
   "settings.terminalScrollback": "Righe di scorrimento del terminale",
-  "settings.terminalScrollbackHint": "Righe di cronologia per scheda (1.000-100.000). Vale per le schede aperte dopo.",
+  "settings.terminalScrollbackHint": "Righe di cronologia per scheda. Vale per le schede aperte dopo.",
   "settings.showInTray": "Mostra nell'area di notifica",
   "settings.showInTrayHint": "Mantiene visibile l'icona di Moonpool nell'area di notifica.",
   "settings.showInTaskbar": "Mostra nella barra delle applicazioni",

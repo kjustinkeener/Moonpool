@@ -121,7 +121,7 @@ export const tr: PartialDict = {
   "settings.logRetentionMb": "Uygulama başına günlük saklama",
   "settings.logRetentionMbHint": "Geçmiş oturumlardan her uygulamanın cli-output/ altındaki toplam CLI günlük boyutu için MB cinsinden üst sınır. Bu sınır, geçerli oturumun günlüğünü asla kesmez veya silmez.",
   "settings.terminalScrollback": "Terminal geri kaydırma satırı",
-  "settings.terminalScrollbackHint": "Sekme başına tutulan geçmiş satırı (1.000-100.000). Sonradan açılan sekmelere uygulanır.",
+  "settings.terminalScrollbackHint": "Sekme başına tutulan geçmiş satırı. Sonradan açılan sekmelere uygulanır.",
   "settings.showInTray": "Tepside göster",
   "settings.showInTrayHint": "Moonpool tepsi simgesini görünür tutar.",
   "settings.showInTaskbar": "Görev çubuğunda göster",
