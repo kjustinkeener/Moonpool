@@ -186,6 +186,11 @@ export const zhHant: PartialDict = {
   "editor.openTab": "開啟分頁",
   "editor.noMatches": "沒有符合的項目。",
   "editor.changedFromDefault": "已修改（與預設值不同）",
+  "editor.tabStart": "啟動",
+  "editor.startAtLogin": "登入時啟動此應用程式",
+  "editor.startAtLoginHint": "Moonpool 在登入時啟動後，啟動此應用程式。",
+  "editor.startAtLoginNote": "需要在設定中開啟「登入時啟動 Moonpool」。應用程式依清單順序啟動。",
+  "editor.startDelayHint": "Moonpool 啟動後等待幾秒再啟動此應用程式。",
   "editor.newGroupOption": "+ 新增群組...",
   "editor.typeHint":
     "Moonpool 如何執行與追蹤這個應用程式。web = 監聽某個連接埠的開發伺服器。desktop = 依處理程序名稱追蹤的原生應用程式。static = 只開啟一個網址。cli = 在終端機中執行一條命令。",

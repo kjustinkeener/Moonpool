@@ -192,6 +192,11 @@ export const tr: PartialDict = {
   "editor.openTab": "Sekmeyi aç",
   "editor.noMatches": "Eşleşme yok.",
   "editor.changedFromDefault": "Varsayılandan değiştirildi",
+  "editor.tabStart": "Başlangıç",
+  "editor.startAtLogin": "Oturum açınca bu uygulamayı başlat",
+  "editor.startAtLoginHint": "Moonpool oturum açıldığında başlarken bu uygulamayı başlatır.",
+  "editor.startAtLoginNote": "Ayarlarda \"Oturum açınca Moonpool'u başlat\" açık olmalı. Uygulamalar liste sırasıyla başlar.",
+  "editor.startDelayHint": "Moonpool başladıktan sonra bu uygulamayı başlatmadan önce beklenecek saniye.",
   "editor.newGroupOption": "+ Yeni grup...",
   "editor.typeHint":
     "Moonpool'un uygulamayı nasıl çalıştırıp izleyeceği. web = bir bağlantı noktasında çalışan geliştirme sunucusu. desktop = süreç adına göre izlenen yerel uygulama. static = yalnızca bir URL açar. cli = terminalde bir komut çalıştırır.",

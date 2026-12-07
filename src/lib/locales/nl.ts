@@ -192,6 +192,11 @@ export const nl: PartialDict = {
   "editor.openTab": "Tabblad openen",
   "editor.noMatches": "Niets gevonden.",
   "editor.changedFromDefault": "Gewijzigd t.o.v. standaard",
+  "editor.tabStart": "Opstarten",
+  "editor.startAtLogin": "Deze app starten bij aanmelden",
+  "editor.startAtLoginHint": "Start deze app wanneer Moonpool bij het aanmelden start.",
+  "editor.startAtLoginNote": "Vereist \"Moonpool starten bij aanmelden\" in de instellingen. Apps starten in lijstvolgorde.",
+  "editor.startDelayHint": "Seconden wachten na het starten van Moonpool voordat deze app start.",
   "editor.newGroupOption": "+ Nieuwe groep...",
   "editor.typeHint":
     "Hoe Moonpool de app start en volgt. web = dev-server op een poort. desktop = native app, herkend aan de procesnaam. static = opent alleen een URL. cli = voert een commando uit in een terminal.",

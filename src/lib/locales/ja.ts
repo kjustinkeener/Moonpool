@@ -187,6 +187,11 @@ export const ja: PartialDict = {
   "editor.openTab": "タブを開く",
   "editor.noMatches": "一致する項目がありません。",
   "editor.changedFromDefault": "既定値から変更済み",
+  "editor.tabStart": "自動起動",
+  "editor.startAtLogin": "ログイン時にこのアプリを起動",
+  "editor.startAtLoginHint": "ログイン時に Moonpool が起動したとき、このアプリを起動します。",
+  "editor.startAtLoginNote": "設定で「ログイン時に Moonpool を起動」をオンにする必要があります。アプリは一覧の順に起動します。",
+  "editor.startDelayHint": "Moonpool の起動後、このアプリを起動するまでの待機秒数。",
   "editor.newGroupOption": "+ 新しいグループ...",
   "editor.typeHint":
     "Moonpool がアプリをどう起動し、どう監視するかです。web = ポートで待ち受ける開発サーバー。desktop = プロセス名で監視するネイティブアプリ。static = URL を開くだけ。cli = ターミナルでコマンドを実行。",

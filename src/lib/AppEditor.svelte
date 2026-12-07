@@ -43,6 +43,8 @@
     port: initial?.port != null ? String(initial.port) : "",
     url: initial?.url ?? "",
     openBrowser: initial?.openBrowser ?? false,
+    startAtLogin: initial?.startAtLogin ?? false,
+    startDelay: initial?.startDelay != null ? String(initial.startDelay) : "",
     processName: initial?.processName ?? "",
     mcpProcessName: initial?.mcpProcessName ?? "",
     killMode: initial?.killMode ?? "",
@@ -60,10 +62,12 @@
   type FieldId =
     | "name" | "group" | "type" | "note"
     | "cwd" | "command" | "port" | "url" | "openBrowser"
+    | "startAtLogin" | "startDelay"
     | "processName" | "mcpProcessName" | "killMode" | "stopCommand" | "env";
   let tabs = $derived([
     { id: "general", label: t("editor.tabGeneral"), fields: ["name", "group", "type", "note"] as FieldId[] },
     { id: "launch", label: t("editor.tabLaunch"), fields: ["cwd", "command", "port", "url", "openBrowser"] as FieldId[] },
+    { id: "start", label: t("editor.tabStart"), fields: ["startAtLogin", "startDelay"] as FieldId[] },
     { id: "advanced", label: t("editor.tabAdvanced"), fields: ["processName", "mcpProcessName", "killMode", "stopCommand", "env"] as FieldId[] },
   ]);
   let tab = $state("general");
@@ -82,6 +86,8 @@
     port: "port " + t("editor.portHint"),
     url: "url " + t("editor.urlHint"),
     openBrowser: "open browser " + t("editor.openBrowserHint"),
+    startAtLogin: "startAtLogin start at login autostart boot " + t("editor.startAtLoginHint"),
+    startDelay: "startDelay delay seconds wait " + t("editor.startDelayHint"),
     processName: "processName " + t("editor.processNameHint"),
     mcpProcessName: "mcpProcessName " + t("editor.mcpProcessNameHint"),
     killMode: "killMode kill stop " + t("editor.killModeHint"),
@@ -109,6 +115,8 @@
         return f.type !== "web";
       case "openBrowser":
         return f.openBrowser;
+      case "startAtLogin":
+        return f.startAtLogin;
       default: {
         const v = f[id];
         return v != null && String(v).trim() !== "";
@@ -236,6 +244,13 @@
       tab = "launch";
       return;
     }
+    const delay = f.startDelay.trim() === "" ? undefined : Number(f.startDelay);
+    if (delay !== undefined && (!Number.isInteger(delay) || delay < 0)) {
+      error = "startDelay must be a whole number of seconds";
+      query = "";
+      tab = "start";
+      return;
+    }
     const env: Record<string, string> = {};
     for (const line of f.env.split("\n")) {
       const kv = line.trim();
@@ -252,6 +267,8 @@
       port,
       url: f.url.trim() || undefined,
       openBrowser: f.openBrowser,
+      startAtLogin: f.startAtLogin || undefined,
+      startDelay: f.startAtLogin ? delay : undefined,
       processName: f.processName.trim() || undefined,
       mcpProcessName: f.mcpProcessName.trim() || undefined,
       killMode: (f.killMode || undefined) as AppEntry["killMode"],
@@ -314,6 +331,11 @@
     </label>
   {:else if id === "openBrowser"}
     <label class="check wide" class:dim={!ti.fields.includes("openBrowser")} title={t("editor.openBrowserHint")}><input type="checkbox" bind:checked={f.openBrowser} /> {t("editor.openBrowser")}</label>
+  {:else if id === "startAtLogin"}
+    <label class="check wide" title={t("editor.startAtLoginHint")}><input type="checkbox" bind:checked={f.startAtLogin} /> {t("editor.startAtLogin")}{@render dot(id)}</label>
+    <div class="type-hint wide">{t("editor.startAtLoginNote")}</div>
+  {:else if id === "startDelay"}
+    <label class:dim={!f.startAtLogin} title={t("editor.startDelayHint")}><span class="lbl">startDelay{@render dot(id)}</span><input type="number" inputmode="numeric" min="0" step="1" bind:value={f.startDelay} placeholder="0" /></label>
   {:else if id === "processName"}
     <label class="wide" class:dim={!ti.fields.includes("processName")} title={t("editor.processNameHint")}><span class="lbl">processName{@render dot(id)}</span><input bind:value={f.processName} placeholder={ti.ph.processName ?? "my-app"} /></label>
   {:else if id === "mcpProcessName"}

@@ -186,6 +186,11 @@ export const zhHans: PartialDict = {
   "editor.openTab": "打开标签页",
   "editor.noMatches": "没有匹配项。",
   "editor.changedFromDefault": "已修改（与默认值不同）",
+  "editor.tabStart": "启动",
+  "editor.startAtLogin": "登录时启动此应用",
+  "editor.startAtLoginHint": "Moonpool 在登录时启动后，启动此应用。",
+  "editor.startAtLoginNote": "需要在设置中开启“登录时启动 Moonpool”。应用按列表顺序启动。",
+  "editor.startDelayHint": "Moonpool 启动后等待多少秒再启动此应用。",
   "editor.newGroupOption": "+ 新建分组...",
   "editor.typeHint":
     "Moonpool 如何运行和跟踪这个应用。web = 监听某个端口的开发服务器。desktop = 按进程名跟踪的原生应用。static = 只打开一个网址。cli = 在终端里执行一条命令。",

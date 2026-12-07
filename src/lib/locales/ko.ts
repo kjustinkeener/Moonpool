@@ -187,6 +187,11 @@ export const ko: PartialDict = {
   "editor.openTab": "탭 열기",
   "editor.noMatches": "일치하는 항목이 없습니다.",
   "editor.changedFromDefault": "기본값에서 변경됨",
+  "editor.tabStart": "시작",
+  "editor.startAtLogin": "로그인 시 이 앱 시작",
+  "editor.startAtLoginHint": "로그인 시 Moonpool이 시작되면 이 앱을 실행합니다.",
+  "editor.startAtLoginNote": "설정에서 \"로그인 시 Moonpool 시작\"을 켜야 합니다. 앱은 목록 순서대로 시작됩니다.",
+  "editor.startDelayHint": "Moonpool 시작 후 이 앱을 실행하기까지 기다릴 초.",
   "editor.newGroupOption": "+ 새 그룹...",
   "editor.typeHint":
     "Moonpool이 앱을 실행하고 추적하는 방식입니다. web = 포트에서 대기하는 개발 서버. desktop = 프로세스 이름으로 추적하는 네이티브 앱. static = URL만 엽니다. cli = 터미널에서 명령을 실행합니다.",

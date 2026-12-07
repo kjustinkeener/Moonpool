@@ -192,6 +192,11 @@ export const de: PartialDict = {
   "editor.openTab": "Tab öffnen",
   "editor.noMatches": "Keine Treffer.",
   "editor.changedFromDefault": "Vom Standard abweichend",
+  "editor.tabStart": "Start",
+  "editor.startAtLogin": "Diese App beim Anmelden starten",
+  "editor.startAtLoginHint": "Startet diese App, wenn Moonpool bei der Anmeldung startet.",
+  "editor.startAtLoginNote": "Erfordert „Moonpool bei der Anmeldung starten“ in den Einstellungen. Apps starten in Listenreihenfolge.",
+  "editor.startDelayHint": "Sekunden Wartezeit nach dem Start von Moonpool, bevor diese App startet.",
   "editor.newGroupOption": "+ Neue Gruppe...",
   "editor.typeHint":
     "Wie Moonpool die App startet und überwacht. web = Entwicklungsserver auf einem Port. desktop = native App, erkannt am Prozessnamen. static = öffnet nur eine URL. cli = führt einen Befehl in einem Terminal aus.",

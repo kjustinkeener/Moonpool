@@ -19,6 +19,8 @@ export interface AppEntry {
   icon?: string;
   note?: string;
   env?: Record<string, string>;
+  startAtLogin?: boolean;
+  startDelay?: number;
 }
 
 /** A sidebar lifecycle action the user can be waiting on. */

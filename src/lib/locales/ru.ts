@@ -192,6 +192,11 @@ export const ru: PartialDict = {
   "editor.openTab": "Открыть вкладку",
   "editor.noMatches": "Ничего не найдено.",
   "editor.changedFromDefault": "Изменено относительно значения по умолчанию",
+  "editor.tabStart": "Автозапуск",
+  "editor.startAtLogin": "Запускать это приложение при входе",
+  "editor.startAtLoginHint": "Запускает это приложение, когда Moonpool стартует при входе.",
+  "editor.startAtLoginNote": "Нужно включить «Запускать Moonpool при входе» в настройках. Приложения стартуют в порядке списка.",
+  "editor.startDelayHint": "Секунды ожидания после старта Moonpool перед запуском этого приложения.",
   "editor.newGroupOption": "+ Новая группа...",
   "editor.typeHint":
     "Как Moonpool запускает и отслеживает приложение. web = сервер разработки на порту. desktop = обычное приложение, отслеживаемое по имени процесса. static = просто открывает URL. cli = выполняет команду в терминале.",

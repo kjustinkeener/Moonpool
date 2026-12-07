@@ -241,6 +241,11 @@ export const en = {
   "editor.openTab": "Open tab",
   "editor.noMatches": "Nothing matches that search.",
   "editor.changedFromDefault": "Changed from the default",
+  "editor.tabStart": "Start",
+  "editor.startAtLogin": "Start this app when I log in",
+  "editor.startAtLoginHint": "Launches this app when Moonpool starts at login.",
+  "editor.startAtLoginNote": "Needs \"Start Moonpool when I log in\" turned on in Settings. Apps start in list order.",
+  "editor.startDelayHint": "Seconds to wait after Moonpool starts before launching this app.",
   "editor.newGroupOption": "+ New group...",
   "editor.typeHint":
     "How Moonpool runs and tracks the app. web = dev server on a port. desktop = native app tracked by process name. static = just opens a URL. cli = runs a command in a terminal.",

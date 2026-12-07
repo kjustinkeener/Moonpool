@@ -118,6 +118,13 @@ struct AppEntry {
     /// Extra environment variables injected into the launch command (e.g. PORT).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     env: Option<HashMap<String, String>>,
+    /// Launch this app when Moonpool itself starts at login (the `--hidden` start).
+    /// Apps start in manifest order, each after its own `startDelay`.
+    #[serde(default, rename = "startAtLogin", skip_serializing_if = "std::ops::Not::not")]
+    start_at_login: bool,
+    /// Seconds to wait after Moonpool starts before launching this app at login.
+    #[serde(default, rename = "startDelay", skip_serializing_if = "Option::is_none")]
+    start_delay: Option<u32>,
 }
 
 #[derive(Clone, Serialize)]
@@ -1733,6 +1740,40 @@ pub(crate) fn child_webview2_dir() -> Option<std::ffi::OsString> {
         .get()
         .cloned()
         .unwrap_or_else(|| std::env::var_os("WEBVIEW2_USER_DATA_FOLDER"))
+}
+
+/// Launches every app marked `startAtLogin`, through the same event the control channel
+/// uses so the UI creates the terminal. Waits first for the webview to be listening.
+fn spawn_login_launches(app: AppHandle) {
+    std::thread::spawn(move || {
+        const UI_READY_SECS: u64 = 4;
+        let mut plan: Vec<(String, u32)> = match app.try_state::<HubState>() {
+            Some(st) => lock(&st.manifest)
+                .iter()
+                .filter(|e| e.start_at_login)
+                .map(|e| (e.id.clone(), e.start_delay.unwrap_or(0)))
+                .collect(),
+            None => return,
+        };
+        // Stable by delay so a short delay is not stuck behind a long one.
+        plan.sort_by_key(|(_, d)| *d);
+        let mut elapsed = 0u64;
+        std::thread::sleep(std::time::Duration::from_secs(UI_READY_SECS));
+        for (id, delay) in plan {
+            let wait = (delay as u64).saturating_sub(elapsed);
+            std::thread::sleep(std::time::Duration::from_secs(wait));
+            elapsed += wait;
+            log_line(&app, &format!("login start: {id}"));
+            let _ = app.emit(
+                "control://command",
+                ControlCommand {
+                    action: "launch".into(),
+                    arg: Some(id),
+                    ticket: None,
+                },
+            );
+        }
+    });
 }
 
 #[tauri::command]
@@ -3433,6 +3474,9 @@ pub fn run() {
                 }
             }
             control::spawn(handle.clone());
+            if std::env::args().any(|a| a == autostart::HIDDEN_FLAG) {
+                spawn_login_launches(handle.clone());
+            }
             spawn_status_poller(handle);
             Ok(())
         })
