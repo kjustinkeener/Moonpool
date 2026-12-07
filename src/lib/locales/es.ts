@@ -205,6 +205,8 @@ export const es: PartialDict = {
   "editor.healthUrlHint": "URL que se comprueba mientras la app funciona. Una respuesta menor de 400 es correcta.",
   "editor.healthIntervalHint": "Segundos entre comprobaciones (por defecto 30).",
   "editor.healthFailuresHint": "Comprobaciones fallidas seguidas antes de reiniciar la app (por defecto 3).",
+  "editor.notify": "Avisarme de problemas",
+  "editor.notifyHint": "Muestra una notificación cuando la app falla, no pasa su comprobación de estado o Moonpool deja de reiniciarla.",
   "editor.tabHistory": "Historial",
   "editor.historyEmpty": "Aún no hay nada registrado. Los inicios, paradas, salidas y reinicios aparecen aquí hasta que Moonpool se cierre.",
   "editor.newGroupOption": "+ Nuevo grupo...",

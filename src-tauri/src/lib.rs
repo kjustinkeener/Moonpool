@@ -120,6 +120,10 @@ struct AppEntry {
     env: Option<HashMap<String, String>>,
     /// Launch this app when Moonpool itself starts at login (the `--hidden` start).
     /// Apps start in manifest order, each after its own `startDelay`.
+    /// Show a desktop notification when this app crashes, is restarted by its health
+    /// check, or is given up on.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    notify: bool,
     #[serde(default, rename = "startAtLogin", skip_serializing_if = "std::ops::Not::not")]
     start_at_login: bool,
     /// Seconds to wait after Moonpool starts before launching this app at login.
@@ -1815,6 +1819,22 @@ fn auto_launch() -> &'static Mutex<HashSet<String>> {
 /// A run that lasted this long counts as healthy and clears the restart count.
 const RESTART_HEALTHY_SECS: u64 = 60;
 
+/// Desktop notification for an app that asked for them (`notify`).
+fn notify_app(app: &AppHandle, id: &str, what: &str) {
+    use tauri_plugin_notification::NotificationExt;
+    let Some(state) = app.try_state::<HubState>() else {
+        return;
+    };
+    let Some(name) = lock(&state.manifest)
+        .iter()
+        .find(|e| e.id == id && e.notify)
+        .map(|e| e.name.clone())
+    else {
+        return;
+    };
+    let _ = app.notification().builder().title(name).body(what).show();
+}
+
 fn exit_text(ok: bool, lived: Duration) -> String {
     format!(
         "exited {} after {}s",
@@ -1854,6 +1874,7 @@ fn maybe_restart(app: &AppHandle, id: &str, success: bool, lived: Duration) {
             drop(m);
             log_line(app, &format!("restart {id}: gave up after {max} restarts"));
             record_history(id, "gave-up", format!("gave up after {max} restarts"));
+            notify_app(app, id, "Keeps failing; Moonpool stopped restarting it.");
             return;
         }
         *c += 1;
@@ -1934,6 +1955,7 @@ fn spawn_health_checker(app: AppHandle) {
                 if slot.1 >= limit {
                     log_line(&app, &format!("health {}: {} failed checks, restarting", e.id, slot.1));
                     record_history(&e.id, "health", format!("{} failed checks in a row", slot.1));
+                    notify_app(&app, &e.id, "Failed its health check; restarting.");
                     seen.remove(&e.id);
                     let _ = app.emit(
                         "control://command",
@@ -2182,6 +2204,9 @@ fn launch_app(
                             lived = a.started.elapsed();
                             if !stop2.load(Ordering::Relaxed) {
                                 record_history(&id2, "exit", exit_text(exit_ok, lived));
+                                if !exit_ok {
+                                    notify_app(&app2, &id2, "Exited with an error.");
+                                }
                             }
                         }
                     } else {
@@ -2446,6 +2471,9 @@ fn spawn_status_poller(app: AppHandle) {
                         drop(apps);
                         for (id, ok, lived) in dead {
                             record_history(&id, "exit", exit_text(ok, lived));
+                            if !ok {
+                                notify_app(&app, &id, "Exited with an error.");
+                            }
                             maybe_restart(&app, &id, ok, lived);
                         }
                         alive
@@ -3585,6 +3613,7 @@ pub fn run() {
         // window is the install-card size and setup/save are both skipped there).
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         // Serve the embedded/updatable help site from {MP_HOME}/help over a custom
         // `help` scheme so the docs work fully offline (Windows reaches it at

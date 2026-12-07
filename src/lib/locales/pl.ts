@@ -207,6 +207,8 @@ export const pl: PartialDict = {
   "editor.healthUrlHint": "Adres sprawdzany, gdy aplikacja działa. Odpowiedź poniżej 400 oznacza, że wszystko gra.",
   "editor.healthIntervalHint": "Sekundy między kontrolami (domyślnie 30).",
   "editor.healthFailuresHint": "Nieudane kontrole z rzędu przed restartem (domyślnie 3).",
+  "editor.notify": "Powiadamiaj o problemach",
+  "editor.notifyHint": "Pokazuje powiadomienie, gdy aplikacja ulegnie awarii, nie przejdzie kontroli stanu lub Moonpool przestanie ją restartować.",
   "editor.tabHistory": "Historia",
   "editor.historyEmpty": "Nic jeszcze nie zapisano. Starty, zatrzymania, zakończenia i restarty widać tu do zamknięcia Moonpool.",
   "editor.newGroupOption": "+ Nowa grupa...",

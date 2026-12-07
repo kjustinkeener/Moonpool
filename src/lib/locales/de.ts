@@ -207,6 +207,8 @@ export const de: PartialDict = {
   "editor.healthUrlHint": "URL, die geprüft wird, solange die App läuft. Eine Antwort unter 400 gilt als gesund.",
   "editor.healthIntervalHint": "Sekunden zwischen Prüfungen (Standard 30).",
   "editor.healthFailuresHint": "Fehlgeschlagene Prüfungen in Folge bis zum Neustart (Standard 3).",
+  "editor.notify": "Bei Problemen benachrichtigen",
+  "editor.notifyHint": "Zeigt eine Desktop-Benachrichtigung, wenn die App abstürzt, die Zustandsprüfung nicht besteht oder Moonpool den Neustart aufgibt.",
   "editor.tabHistory": "Verlauf",
   "editor.historyEmpty": "Noch nichts aufgezeichnet. Starts, Stopps, Beendigungen und Neustarts erscheinen hier, bis Moonpool beendet wird.",
   "editor.newGroupOption": "+ Neue Gruppe...",

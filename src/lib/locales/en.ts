@@ -256,6 +256,8 @@ export const en = {
   "editor.healthUrlHint": "URL checked while the app runs. A response below 400 counts as healthy.",
   "editor.healthIntervalHint": "Seconds between health checks (default 30).",
   "editor.healthFailuresHint": "Failed checks in a row before the app is restarted (default 3).",
+  "editor.notify": "Notify me about problems",
+  "editor.notifyHint": "Shows a desktop notification when this app crashes, fails its health check, or Moonpool gives up restarting it.",
   "editor.tabHistory": "History",
   "editor.historyEmpty": "Nothing recorded yet. Starts, stops, exits and restarts show here until Moonpool quits.",
   "editor.newGroupOption": "+ New group...",

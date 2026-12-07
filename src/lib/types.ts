@@ -19,6 +19,7 @@ export interface AppEntry {
   icon?: string;
   note?: string;
   env?: Record<string, string>;
+  notify?: boolean;
   startAtLogin?: boolean;
   startDelay?: number;
   restart?: "never" | "on-failure" | "always";

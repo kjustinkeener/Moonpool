@@ -45,6 +45,7 @@
     openBrowser: initial?.openBrowser ?? false,
     startAtLogin: initial?.startAtLogin ?? false,
     startDelay: initial?.startDelay != null ? String(initial.startDelay) : "",
+    notify: initial?.notify ?? false,
     restart: initial?.restart ?? "",
     restartDelay: initial?.restartDelay != null ? String(initial.restartDelay) : "",
     maxRestarts: initial?.maxRestarts != null ? String(initial.maxRestarts) : "",
@@ -69,7 +70,7 @@
     | "name" | "group" | "type" | "note"
     | "cwd" | "command" | "port" | "url" | "openBrowser"
     | "startAtLogin" | "startDelay"
-    | "restart" | "restartDelay" | "maxRestarts" | "healthUrl" | "healthInterval" | "healthFailures"
+    | "notify" | "restart" | "restartDelay" | "maxRestarts" | "healthUrl" | "healthInterval" | "healthFailures"
     | "processName" | "mcpProcessName" | "killMode" | "stopCommand" | "env";
   let tabs = $derived([
     { id: "general", label: t("editor.tabGeneral"), fields: ["name", "group", "type", "note"] as FieldId[] },
@@ -78,7 +79,7 @@
     {
       id: "keep",
       label: t("editor.tabKeep"),
-      fields: ["restart", "restartDelay", "maxRestarts", "healthUrl", "healthInterval", "healthFailures"] as FieldId[],
+      fields: ["restart", "restartDelay", "maxRestarts", "healthUrl", "healthInterval", "healthFailures", "notify"] as FieldId[],
     },
     { id: "advanced", label: t("editor.tabAdvanced"), fields: ["processName", "mcpProcessName", "killMode", "stopCommand", "env"] as FieldId[] },
     // Read-only run log: no fields, so search skips it. Only an existing app has one.
@@ -110,6 +111,7 @@
     openBrowser: "open browser " + t("editor.openBrowserHint"),
     startAtLogin: "startAtLogin start at login autostart boot " + t("editor.startAtLoginHint"),
     startDelay: "startDelay delay seconds wait " + t("editor.startDelayHint"),
+    notify: "notify notification alert toast crash " + t("editor.notifyHint"),
     restart: "restart crash exit supervise always on-failure " + t("editor.restartHint"),
     restartDelay: "restartDelay wait seconds " + t("editor.restartDelayHint"),
     maxRestarts: "maxRestarts retries limit give up " + t("editor.maxRestartsHint"),
@@ -146,6 +148,8 @@
         return f.openBrowser;
       case "startAtLogin":
         return f.startAtLogin;
+      case "notify":
+        return f.notify;
       case "restart":
         return f.restart !== "" && f.restart !== "never";
       default: {
@@ -311,6 +315,7 @@
       url: f.url.trim() || undefined,
       openBrowser: f.openBrowser,
       startAtLogin: f.startAtLogin || undefined,
+      notify: f.notify || undefined,
       startDelay: f.startAtLogin ? delay : undefined,
       restart: (f.restart && f.restart !== "never" ? f.restart : undefined) as AppEntry["restart"],
       restartDelay: restartOn ? counts.restartDelay : undefined,
@@ -385,6 +390,8 @@
     <div class="type-hint wide">{t("editor.startAtLoginNote")}</div>
   {:else if id === "startDelay"}
     <label class:dim={!f.startAtLogin} title={t("editor.startDelayHint")}><span class="lbl">startDelay{@render dot(id)}</span><input type="number" inputmode="numeric" min="0" step="1" bind:value={f.startDelay} placeholder="0" /></label>
+  {:else if id === "notify"}
+    <label class="check wide" title={t("editor.notifyHint")}><input type="checkbox" bind:checked={f.notify} /> {t("editor.notify")}{@render dot(id)}</label>
   {:else if id === "restart"}
     <label class="wide" title={t("editor.restartHint")}>
       <span class="lbl">restart{@render dot(id)}</span>
