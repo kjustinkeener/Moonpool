@@ -201,6 +201,8 @@ export const zhHant: PartialDict = {
   "editor.healthUrlHint": "應用程式執行期間檢查的 URL。回應碼小於 400 視為正常。",
   "editor.healthIntervalHint": "健康檢查間隔秒數（預設 30）。",
   "editor.healthFailuresHint": "連續檢查失敗多少次後重新啟動（預設 3）。",
+  "editor.tabHistory": "歷程",
+  "editor.historyEmpty": "尚無記錄。啟動、停止、結束和重新啟動會顯示在這裡，直到 Moonpool 結束。",
   "editor.newGroupOption": "+ 新增群組...",
   "editor.typeHint":
     "Moonpool 如何執行與追蹤這個應用程式。web = 監聽某個連接埠的開發伺服器。desktop = 依處理程序名稱追蹤的原生應用程式。static = 只開啟一個網址。cli = 在終端機中執行一條命令。",

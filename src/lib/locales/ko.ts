@@ -202,6 +202,8 @@ export const ko: PartialDict = {
   "editor.healthUrlHint": "앱 실행 중 확인하는 URL. 400 미만 응답이면 정상입니다.",
   "editor.healthIntervalHint": "상태 확인 간격 초(기본 30).",
   "editor.healthFailuresHint": "다시 시작하기까지 연속 실패 횟수(기본 3).",
+  "editor.tabHistory": "기록",
+  "editor.historyEmpty": "아직 기록이 없습니다. 시작, 중지, 종료, 재시작은 Moonpool을 종료할 때까지 여기에 표시됩니다.",
   "editor.newGroupOption": "+ 새 그룹...",
   "editor.typeHint":
     "Moonpool이 앱을 실행하고 추적하는 방식입니다. web = 포트에서 대기하는 개발 서버. desktop = 프로세스 이름으로 추적하는 네이티브 앱. static = URL만 엽니다. cli = 터미널에서 명령을 실행합니다.",

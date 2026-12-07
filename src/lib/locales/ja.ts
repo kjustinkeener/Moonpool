@@ -202,6 +202,8 @@ export const ja: PartialDict = {
   "editor.healthUrlHint": "アプリの実行中に確認する URL。400 未満の応答は正常と見なします。",
   "editor.healthIntervalHint": "ヘルスチェックの間隔（秒、既定 30）。",
   "editor.healthFailuresHint": "再起動するまでの連続失敗回数（既定 3）。",
+  "editor.tabHistory": "履歴",
+  "editor.historyEmpty": "まだ記録がありません。起動、停止、終了、再起動は Moonpool を終了するまでここに表示されます。",
   "editor.newGroupOption": "+ 新しいグループ...",
   "editor.typeHint":
     "Moonpool がアプリをどう起動し、どう監視するかです。web = ポートで待ち受ける開発サーバー。desktop = プロセス名で監視するネイティブアプリ。static = URL を開くだけ。cli = ターミナルでコマンドを実行。",

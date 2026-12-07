@@ -201,6 +201,8 @@ export const zhHans: PartialDict = {
   "editor.healthUrlHint": "应用运行期间检查的 URL。响应码小于 400 视为正常。",
   "editor.healthIntervalHint": "健康检查间隔秒数（默认 30）。",
   "editor.healthFailuresHint": "连续检查失败多少次后重启（默认 3）。",
+  "editor.tabHistory": "历史",
+  "editor.historyEmpty": "暂无记录。启动、停止、退出和重启会显示在这里，直到 Moonpool 退出。",
   "editor.newGroupOption": "+ 新建分组...",
   "editor.typeHint":
     "Moonpool 如何运行和跟踪这个应用。web = 监听某个端口的开发服务器。desktop = 按进程名跟踪的原生应用。static = 只打开一个网址。cli = 在终端里执行一条命令。",

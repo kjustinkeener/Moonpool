@@ -206,6 +206,8 @@ export const fr: PartialDict = {
   "editor.healthUrlHint": "URL vérifiée pendant l'exécution. Une réponse inférieure à 400 est saine.",
   "editor.healthIntervalHint": "Secondes entre deux vérifications (30 par défaut).",
   "editor.healthFailuresHint": "Vérifications échouées de suite avant le redémarrage (3 par défaut).",
+  "editor.tabHistory": "Historique",
+  "editor.historyEmpty": "Rien d'enregistré pour l'instant. Démarrages, arrêts, sorties et redémarrages s'affichent ici jusqu'à la fermeture de Moonpool.",
   "editor.newGroupOption": "+ Nouveau groupe...",
   "editor.typeHint":
     "Comment Moonpool lance et suit l'app. web = serveur de développement sur un port. desktop = app native suivie par son nom de processus. static = ouvre simplement une URL. cli = lance une commande dans un terminal.",

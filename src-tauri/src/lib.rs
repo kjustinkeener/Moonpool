@@ -1764,6 +1764,44 @@ pub(crate) fn child_webview2_dir() -> Option<std::ffi::OsString> {
         .unwrap_or_else(|| std::env::var_os("WEBVIEW2_USER_DATA_FOLDER"))
 }
 
+/// One line in an app's run history (this Moonpool session only).
+#[derive(Clone, Serialize)]
+struct HistoryEvent {
+    /// Unix milliseconds.
+    at: u64,
+    /// "start", "stop", "exit", "restart", "gave-up" or "health".
+    kind: &'static str,
+    detail: String,
+}
+
+const HISTORY_KEEP: usize = 100;
+static HISTORY: std::sync::OnceLock<Mutex<HashMap<String, Vec<HistoryEvent>>>> =
+    std::sync::OnceLock::new();
+
+fn record_history(id: &str, kind: &'static str, detail: impl Into<String>) {
+    let at = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64);
+    let mut m = lock(HISTORY.get_or_init(Default::default));
+    let v = m.entry(id.to_string()).or_default();
+    v.push(HistoryEvent {
+        at,
+        kind,
+        detail: detail.into(),
+    });
+    if v.len() > HISTORY_KEEP {
+        v.remove(0);
+    }
+}
+
+#[tauri::command]
+fn get_app_history(id: String) -> Vec<HistoryEvent> {
+    lock(HISTORY.get_or_init(Default::default))
+        .get(&id)
+        .cloned()
+        .unwrap_or_default()
+}
+
 /// Consecutive automatic restarts per app, and the apps whose next launch is one of them
 /// (a manual launch is any launch not flagged here, and resets the count).
 static RESTARTS: std::sync::OnceLock<Mutex<HashMap<String, u32>>> = std::sync::OnceLock::new();
@@ -1776,6 +1814,14 @@ fn auto_launch() -> &'static Mutex<HashSet<String>> {
 }
 /// A run that lasted this long counts as healthy and clears the restart count.
 const RESTART_HEALTHY_SECS: u64 = 60;
+
+fn exit_text(ok: bool, lived: Duration) -> String {
+    format!(
+        "exited {} after {}s",
+        if ok { "cleanly" } else { "with an error" },
+        lived.as_secs()
+    )
+}
 
 /// Whether an app that exited on its own should be relaunched, given its policy.
 fn restart_wanted(policy: Option<&str>, success: bool) -> bool {
@@ -1807,6 +1853,7 @@ fn maybe_restart(app: &AppHandle, id: &str, success: bool, lived: Duration) {
         if max > 0 && *c >= max {
             drop(m);
             log_line(app, &format!("restart {id}: gave up after {max} restarts"));
+            record_history(id, "gave-up", format!("gave up after {max} restarts"));
             return;
         }
         *c += 1;
@@ -1814,6 +1861,7 @@ fn maybe_restart(app: &AppHandle, id: &str, success: bool, lived: Duration) {
     };
     let delay = entry.restart_delay.unwrap_or(3) as u64;
     log_line(app, &format!("restart {id}: attempt {count} in {delay}s"));
+    record_history(id, "restart", format!("restart {count} in {delay}s"));
     let epoch = lock(&state.stop_epoch).get(id).copied().unwrap_or(0);
     let app = app.clone();
     let id = id.to_string();
@@ -1885,6 +1933,7 @@ fn spawn_health_checker(app: AppHandle) {
                 let limit = e.health_failures.unwrap_or(3).max(1);
                 if slot.1 >= limit {
                     log_line(&app, &format!("health {}: {} failed checks, restarting", e.id, slot.1));
+                    record_history(&e.id, "health", format!("{} failed checks in a row", slot.1));
                     seen.remove(&e.id);
                     let _ = app.emit(
                         "control://command",
@@ -2067,9 +2116,11 @@ fn launch_app(
     });
 
     log_line(&app, &format!("launch {id}: {command} (cwd {cwd})"));
-    if !lock(auto_launch()).remove(&id) {
+    let automatic = lock(auto_launch()).remove(&id);
+    if !automatic {
         lock(restarts()).remove(&id);
     }
+    record_history(&id, "start", if automatic { "started (automatic restart)" } else { "started" });
     wake_poller(&state);
 
     // Reader thread: pump PTY bytes to the frontend until EOF/stop, then clean up.
@@ -2129,6 +2180,9 @@ fn launch_app(
                             a.group.kill();
                             exit_ok = a.child.wait().is_ok_and(|s| s.success());
                             lived = a.started.elapsed();
+                            if !stop2.load(Ordering::Relaxed) {
+                                record_history(&id2, "exit", exit_text(exit_ok, lived));
+                            }
                         }
                     } else {
                         // A newer run owns the slot (relaunch); this exit is stale.
@@ -2201,6 +2255,7 @@ fn resolve_kill_mode<'a>(kill_mode: Option<&'a str>, app_type: &str) -> &'a str 
 // or port kill is awaited below and must not freeze the hub window while it runs.
 #[tauri::command(async)]
 fn stop_app(id: String, app: AppHandle, state: State<HubState>) -> Result<(), String> {
+    record_history(&id, "stop", "stopped");
     // Advance this id's stop epoch first, in its own short-lived lock (released before
     // we touch `apps`). A launch mid-spawn snapshots this value and re-checks it under
     // the apps lock; bumping it here makes such a launch abort instead of registering a
@@ -2390,6 +2445,7 @@ fn spawn_status_poller(app: AppHandle) {
                         let alive: HashSet<String> = apps.keys().cloned().collect();
                         drop(apps);
                         for (id, ok, lived) in dead {
+                            record_history(&id, "exit", exit_text(ok, lived));
                             maybe_restart(&app, &id, ok, lived);
                         }
                         alive
@@ -3802,6 +3858,7 @@ pub fn run() {
             set_minimize_to_tray,
             set_check_on_startup,
             set_launch_at_login,
+            get_app_history,
             set_always_on_top,
             set_show_in_tray,
             set_show_in_taskbar,

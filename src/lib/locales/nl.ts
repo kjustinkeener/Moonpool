@@ -207,6 +207,8 @@ export const nl: PartialDict = {
   "editor.healthUrlHint": "URL die wordt gecontroleerd terwijl de app draait. Een antwoord onder 400 is gezond.",
   "editor.healthIntervalHint": "Seconden tussen controles (standaard 30).",
   "editor.healthFailuresHint": "Mislukte controles achter elkaar voor herstart (standaard 3).",
+  "editor.tabHistory": "Geschiedenis",
+  "editor.historyEmpty": "Nog niets vastgelegd. Starts, stops, afsluitingen en herstarts staan hier tot Moonpool sluit.",
   "editor.newGroupOption": "+ Nieuwe groep...",
   "editor.typeHint":
     "Hoe Moonpool de app start en volgt. web = dev-server op een poort. desktop = native app, herkend aan de procesnaam. static = opent alleen een URL. cli = voert een commando uit in een terminal.",

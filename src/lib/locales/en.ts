@@ -256,6 +256,8 @@ export const en = {
   "editor.healthUrlHint": "URL checked while the app runs. A response below 400 counts as healthy.",
   "editor.healthIntervalHint": "Seconds between health checks (default 30).",
   "editor.healthFailuresHint": "Failed checks in a row before the app is restarted (default 3).",
+  "editor.tabHistory": "History",
+  "editor.historyEmpty": "Nothing recorded yet. Starts, stops, exits and restarts show here until Moonpool quits.",
   "editor.newGroupOption": "+ New group...",
   "editor.typeHint":
     "How Moonpool runs and tracks the app. web = dev server on a port. desktop = native app tracked by process name. static = just opens a URL. cli = runs a command in a terminal.",

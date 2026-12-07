@@ -58,6 +58,14 @@ export const setMinimizeToTray = (enabled: boolean) =>
   invoke<void>("set_minimize_to_tray", { enabled });
 export const setCheckOnStartup = (enabled: boolean) =>
   invoke<void>("set_check_on_startup", { enabled });
+export interface HistoryEvent {
+  at: number;
+  kind: string;
+  detail: string;
+}
+export const getAppHistory = (id: string) =>
+  invoke<HistoryEvent[]>("get_app_history", { id });
+
 export const setLaunchAtLogin = (enabled: boolean) =>
   invoke<void>("set_launch_at_login", { enabled });
 export const setTransparency = (value: number) =>

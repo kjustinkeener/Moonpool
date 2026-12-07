@@ -207,6 +207,8 @@ export const de: PartialDict = {
   "editor.healthUrlHint": "URL, die geprüft wird, solange die App läuft. Eine Antwort unter 400 gilt als gesund.",
   "editor.healthIntervalHint": "Sekunden zwischen Prüfungen (Standard 30).",
   "editor.healthFailuresHint": "Fehlgeschlagene Prüfungen in Folge bis zum Neustart (Standard 3).",
+  "editor.tabHistory": "Verlauf",
+  "editor.historyEmpty": "Noch nichts aufgezeichnet. Starts, Stopps, Beendigungen und Neustarts erscheinen hier, bis Moonpool beendet wird.",
   "editor.newGroupOption": "+ Neue Gruppe...",
   "editor.typeHint":
     "Wie Moonpool die App startet und überwacht. web = Entwicklungsserver auf einem Port. desktop = native App, erkannt am Prozessnamen. static = öffnet nur eine URL. cli = führt einen Befehl in einem Terminal aus.",

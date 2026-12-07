@@ -207,6 +207,8 @@ export const tr: PartialDict = {
   "editor.healthUrlHint": "Uygulama çalışırken kontrol edilen URL. 400'ün altındaki yanıt sağlıklıdır.",
   "editor.healthIntervalHint": "Kontroller arası saniye (varsayılan 30).",
   "editor.healthFailuresHint": "Yeniden başlatmadan önce art arda başarısız kontrol sayısı (varsayılan 3).",
+  "editor.tabHistory": "Geçmiş",
+  "editor.historyEmpty": "Henüz kayıt yok. Başlatmalar, durdurmalar, çıkışlar ve yeniden başlatmalar Moonpool kapanana kadar burada görünür.",
   "editor.newGroupOption": "+ Yeni grup...",
   "editor.typeHint":
     "Moonpool'un uygulamayı nasıl çalıştırıp izleyeceği. web = bir bağlantı noktasında çalışan geliştirme sunucusu. desktop = süreç adına göre izlenen yerel uygulama. static = yalnızca bir URL açar. cli = terminalde bir komut çalıştırır.",

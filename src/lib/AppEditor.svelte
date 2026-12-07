@@ -4,7 +4,7 @@
   import { onMount } from "svelte";
   import { t } from "./i18n.svelte";
   import { ask } from "@tauri-apps/plugin-dialog";
-  import { portableState, isNonPortablePath } from "./api";
+  import { portableState, isNonPortablePath, getAppHistory, type HistoryEvent } from "./api";
 
   let {
     entry,
@@ -81,7 +81,17 @@
       fields: ["restart", "restartDelay", "maxRestarts", "healthUrl", "healthInterval", "healthFailures"] as FieldId[],
     },
     { id: "advanced", label: t("editor.tabAdvanced"), fields: ["processName", "mcpProcessName", "killMode", "stopCommand", "env"] as FieldId[] },
+    // Read-only run log: no fields, so search skips it. Only an existing app has one.
+    ...(isNew ? [] : [{ id: "history", label: t("editor.tabHistory"), fields: [] as FieldId[] }]),
   ]);
+  let history = $state<HistoryEvent[]>([]);
+  $effect(() => {
+    if (tab !== "history" || !originalId) return;
+    const load = () => getAppHistory(originalId!).then((h) => (history = h.slice().reverse()));
+    load();
+    const timer = setInterval(load, 3000);
+    return () => clearInterval(timer);
+  });
   let tab = $state("general");
   let query = $state("");
   let q = $derived(query.trim().toLowerCase());
@@ -469,6 +479,12 @@
           {:else}
             <div class="type-hint">{t("editor.noMatches")}</div>
           {/each}
+        {:else if current.id === "history"}
+          {#each history as h (h.at + h.kind + h.detail)}
+            <div class="hist"><span class="when">{new Date(h.at).toLocaleTimeString()}</span><span class="kind {h.kind}">{h.kind}</span>{h.detail}</div>
+          {:else}
+            <div class="type-hint">{t("editor.historyEmpty")}</div>
+          {/each}
         {:else}
           <div class="grid">
             {#each current.fields as id (id)}{@render field(id)}{/each}
@@ -591,6 +607,27 @@
     min-width: 0;
     overflow-y: auto;
     padding: 12px 0 12px 16px;
+  }
+  .hist {
+    font-size: 12px;
+    padding: 3px 0;
+    color: var(--text);
+  }
+  .when {
+    color: var(--text-muted);
+    margin-right: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kind {
+    display: inline-block;
+    min-width: 54px;
+    margin-right: 8px;
+    color: var(--text-muted);
+  }
+  .kind.exit,
+  .kind.gave-up,
+  .kind.health {
+    color: var(--danger, #d9534f);
   }
   .rg {
     display: flex;
