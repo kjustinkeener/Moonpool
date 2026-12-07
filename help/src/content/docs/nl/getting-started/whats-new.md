@@ -8,6 +8,17 @@ De volledige notities van elke release staan op de
 help wordt met Moonpool meegeleverd en beschrijft dus altijd de versie die je gebruikt.
 Moonpool werkt zichzelf bij; zie [Bijwerken](/nl/data/updating/).
 
+## 0.3.29
+
+- Moonpool starten bij inloggen: een algemene instelling en per app een Start-tab met vertraging.
+- Keep running: herstartbeleid (nooit, bij fout, altijd) met vertraging en limiet, en gezondheidscontroles die een vastgelopen app herstarten.
+- Run when: plan een app elke N minuten of op vaste tijden; haal desgewenst een gemiste run in.
+- Bureaubladmeldingen bij een crash, mislukte gezondheidscontrole of opgegeven herstart.
+- Een Geschiedenis-tab per app legt starts, stops, afsluitingen, herstarts en gezondheidsgebeurtenissen vast en blijft na herstarts behouden.
+- Het bewerkpaneel heeft nu tabs en zoeken.
+- Nieuwe instelling: scrollbackregels van de terminal (standaard 10.000).
+- De MCP-server kan de geschiedenis lezen en apps bewerken; list_apps toont herstart- en gezondheidsstatus.
+
 ## 0.3.28
 
 - apps.json zet elke app nu binnen zijn groep. Oudere bestanden worden automatisch omgezet en het origineel blijft bewaard als apps.json.pre-groups.

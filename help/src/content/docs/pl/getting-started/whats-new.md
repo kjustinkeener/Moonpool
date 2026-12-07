@@ -7,6 +7,17 @@ Pełne informacje o każdym wydaniu znajdują się na [stronie Releases](https:/
 projektu. Ta pomoc jest dostarczana wraz z Moonpool, więc zawsze opisuje używaną wersję. Moonpool
 aktualizuje się samodzielnie; zob. [Aktualizacje](/pl/data/updating/).
 
+## 0.3.29
+
+- Uruchamianie Moonpool przy logowaniu: ustawienie globalne i karta Start dla każdej aplikacji z opóźnieniem.
+- Keep running: zasady restartu (nigdy, po błędzie, zawsze) z opóźnieniem i limitem oraz kontrole stanu restartujące zawieszoną aplikację.
+- Run when: harmonogram co N minut lub o stałych godzinach; opcjonalnie nadrabia pominięte uruchomienie.
+- Powiadomienia na pulpicie o awarii, nieudanej kontroli stanu lub zarzuconym restarcie.
+- Karta Historia każdej aplikacji zapisuje starty, zatrzymania, zakończenia, restarty i zdarzenia stanu i przetrwa restart.
+- Panel edycji ma teraz karty i wyszukiwanie.
+- Nowe ustawienie: liczba linii przewijania terminala (domyślnie 10 000).
+- Serwer MCP może czytać historię i edytować aplikacje; list_apps pokazuje stan restartów i zdrowia.
+
 ## 0.3.28
 
 - apps.json wymienia teraz każdą aplikację wewnątrz jej grupy. Starsze pliki są konwertowane automatycznie, a oryginał zostaje jako apps.json.pre-groups.

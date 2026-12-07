@@ -8,6 +8,17 @@ Die vollständigen Hinweise zu jeder Version stehen auf der
 wird in Moonpool mitgeliefert und beschreibt daher immer die Version, die Sie ausführen. Moonpool
 aktualisiert sich selbst; siehe [Aktualisieren](/de/data/updating/).
 
+## 0.3.29
+
+- Moonpool beim Anmelden starten: globale Einstellung und pro App ein Start-Tab mit Verzögerung.
+- Keep running: Neustart-Richtlinie (nie, bei Fehler, immer) mit Verzögerung und Limit sowie Health-Checks, die eine hängende App neu starten.
+- Run when: App alle N Minuten oder zu festen Uhrzeiten starten; verpasste Läufe optional nachholen.
+- Desktop-Benachrichtigungen bei Absturz, fehlgeschlagenem Health-Check oder aufgegebenem Neustart.
+- Ein Verlauf-Tab pro App zeigt Starts, Stopps, Beendigungen, Neustarts und Health-Ereignisse und bleibt nach Neustarts erhalten.
+- Das Bearbeiten-Fenster hat jetzt Tabs und eine Suche.
+- Neue Einstellung: Terminal-Scrollback-Zeilen (Standard 10.000).
+- Der MCP-Server kann den Verlauf lesen und Apps bearbeiten; list_apps zeigt Neustart- und Health-Status.
+
 ## 0.3.28
 
 - apps.json führt jede App jetzt innerhalb ihrer Gruppe auf. Ältere Dateien werden automatisch umgewandelt, das Original bleibt als apps.json.pre-groups erhalten.

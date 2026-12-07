@@ -8,6 +8,17 @@ Her sürümün tam notları projenin
 Moonpool'un içinde gelir, bu yüzden her zaman çalıştırdığınız sürümü anlatır. Moonpool
 kendini günceller; bkz. [Güncelleme](/tr/data/updating/).
 
+## 0.3.29
+
+- Oturum açınca Moonpool'u başlat: genel ayar ve uygulama başına gecikmeli Başlat sekmesi.
+- Keep running: gecikme ve sınırlı yeniden başlatma ilkesi (asla, hatada, her zaman) ve takılan uygulamayı yeniden başlatan sağlık denetimleri.
+- Run when: bir uygulamayı her N dakikada veya belirli saatlerde zamanla; isteğe bağlı olarak kaçırılan çalıştırmayı telafi et.
+- Çökme, başarısız sağlık denetimi veya vazgeçilen yeniden başlatma için masaüstü bildirimleri.
+- Uygulama başına Geçmiş sekmesi başlatma, durdurma, çıkış, yeniden başlatma ve sağlık olaylarını kaydeder; yeniden başlatmalarda korunur.
+- Düzenleme paneli artık sekmeler ve arama içeriyor.
+- Yeni ayar: terminal geri kaydırma satırı (varsayılan 10.000).
+- MCP sunucusu geçmişi okuyabilir ve uygulamaları düzenleyebilir; list_apps yeniden başlatma ve sağlık durumunu gösterir.
+
 ## 0.3.28
 
 - apps.json artık her uygulamayı kendi grubunun içinde listeliyor. Eski dosyalar otomatik olarak dönüştürülür ve özgün dosya apps.json.pre-groups olarak saklanır.

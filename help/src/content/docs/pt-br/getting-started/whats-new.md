@@ -8,6 +8,17 @@ As notas completas de cada versão estão na
 distribuída dentro do Moonpool, então sempre descreve a versão que você usa. O Moonpool se atualiza
 sozinho; veja [Atualização](/pt-br/data/updating/).
 
+## 0.3.29
+
+- Iniciar o Moonpool ao entrar: ajuste global e uma aba Início por app com atraso.
+- Keep running: política de reinício (nunca, em falha, sempre) com atraso e limite, e verificações de saúde que reiniciam um app travado.
+- Run when: agenda um app a cada N minutos ou em horários fixos; opcionalmente recupera uma execução perdida.
+- Notificações na área de trabalho em caso de falha, verificação de saúde reprovada ou reinício desistido.
+- Uma aba Histórico por app registra inícios, paradas, saídas, reinícios e eventos de saúde e persiste após reinícios.
+- O painel de edição agora tem abas e busca.
+- Nova configuração: linhas de rolagem do terminal (padrão 10.000).
+- O servidor MCP pode ler o histórico e editar apps; list_apps mostra o estado de reinício e saúde.
+
 ## 0.3.28
 
 - O apps.json agora lista cada app dentro do seu grupo. Arquivos antigos são convertidos automaticamente e o original é mantido como apps.json.pre-groups.

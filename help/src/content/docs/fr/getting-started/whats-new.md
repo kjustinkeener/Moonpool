@@ -8,6 +8,17 @@ Les notes complètes de chaque version se trouvent sur la
 est livrée dans Moonpool : elle décrit donc toujours la version que vous utilisez. Moonpool se
 met à jour tout seul ; voir [Mises à jour](/fr/data/updating/).
 
+## 0.3.29
+
+- Lancer Moonpool à l'ouverture de session : réglage global et onglet Démarrage par app avec délai.
+- Keep running : politique de redémarrage (jamais, en cas d'échec, toujours) avec délai et limite, et contrôles de santé qui relancent une app bloquée.
+- Run when : planifie une app toutes les N minutes ou à heures fixes ; rattrape en option une exécution manquée.
+- Notifications de bureau lors d'un plantage, d'un contrôle de santé échoué ou d'un redémarrage abandonné.
+- Un onglet Historique par app consigne démarrages, arrêts, sorties, redémarrages et événements de santé, et survit aux redémarrages.
+- Le panneau de modification a maintenant des onglets et une recherche.
+- Nouveau réglage : lignes de défilement du terminal (10 000 par défaut).
+- Le serveur MCP peut lire l'historique et modifier les apps ; list_apps affiche l'état de redémarrage et de santé.
+
 ## 0.3.28
 
 - apps.json liste désormais chaque app dans son groupe. Les anciens fichiers sont convertis automatiquement et l'original est conservé sous apps.json.pre-groups.

@@ -8,6 +8,17 @@ The full notes for every release are on the project's
 Moonpool, so it always describes the version you run. Moonpool updates itself; see
 [Updating](/data/updating/).
 
+## 0.3.29
+
+- Start Moonpool when you log in: a global setting, plus a per-app Start tab with a delay.
+- Keep running: restart policy (never, on failure, always) with delay and retry limit, and health checks that restart a hung app.
+- Run when: schedule an app every N minutes or at set times of day. Optionally catch up a run missed while Moonpool was closed.
+- Desktop notifications on a crash, a failed health check or a given-up restart.
+- A History tab per app records starts, stops, exits, restarts and health events, and survives restarts.
+- The edit-app panel now has tabs and a search box.
+- New setting: terminal scrollback lines (default 10,000).
+- The MCP server can read history and edit apps, and list_apps shows restart and health state.
+
 ## 0.3.28
 
 - apps.json now lists each app inside its group. Older files are converted automatically and the original is kept as apps.json.pre-groups.
