@@ -209,6 +209,8 @@ export const it: PartialDict = {
   "editor.tabWhen": "Pianificazione",
   "editor.runEveryHint": "Avvia questa app ogni tot minuti.",
   "editor.runAtHint": "Avvia questa app ogni giorno a questi orari locali, separati da virgole (24 ore).",
+  "editor.runMissed": "Recupera le esecuzioni perse",
+  "editor.runMissedHint": "Se un orario programmato è passato mentre Moonpool non era in esecuzione, avvia l'app una volta all'avvio di Moonpool.",
   "editor.scheduleNote": "Le pianificazioni funzionano solo mentre Moonpool è in esecuzione e saltano un'esecuzione se l'app è ancora attiva dalla precedente.",
   "editor.notify": "Avvisami in caso di problemi",
   "editor.notifyHint": "Mostra una notifica quando l'app si arresta, non supera il controllo di integrità o Moonpool rinuncia a riavviarla.",

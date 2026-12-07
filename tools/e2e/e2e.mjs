@@ -552,6 +552,43 @@ scenario("supervision: restart policy, health check, schedule, history and edito
   }
 });
 
+scenario("history survives a restart and a missed scheduled run is made up", async () => {
+  if (!(await pingUp(B))) hubB = await startHub(B);
+  const cfg = path.join(B.appDir, "moonpool-config");
+  const file = path.join(cfg, "apps.json");
+  const good = fs.readFileSync(file, "utf8");
+  const stay = plat.isWindows ? "powershell -NoLogo -NoProfile -NoExit -Command Get-Date" : "sh";
+  const manifest = {
+    groups: [{ name: "e2e", apps: [{ id: "e2e-late", name: "e2e-late", type: "cli", cwd: "{MP_HOME}", command: stay, runAt: "00:00", runMissed: true }] }],
+  };
+  const history = (t) => t("moonpool_app_history", { app_id: "e2e-late" }).then((r) => r.text);
+  try {
+    fs.writeFileSync(file, JSON.stringify(manifest, null, 2));
+    await waitFrontend(B);
+    await quitHub(B, hubPids(B)[0]);
+    hubB = null;
+    // Moonpool "last ran" two days ago, so midnight came due while it was down.
+    fs.writeFileSync(path.join(cfg, "schedule.json"), JSON.stringify({ lastAlive: Date.now() - 2 * 86400000 }));
+    hubB = await startHub(B);
+    await waitFrontend(B);
+    await mcpTools(B, async (t) => {
+      await waitFor("catch-up start", async () => (await history(t)).includes("start"), 60000, 1000);
+      await t("moonpool_stop_app", { app_id: "e2e-late" });
+    });
+    // Restart again: the earlier events are still there.
+    await quitHub(B, hubPids(B)[0]);
+    hubB = await startHub(B);
+    await mcpTools(B, async (t) => {
+      const h = await history(t);
+      assert(h.includes("start") && h.includes("stop"), `history after restart:
+${h}`);
+    });
+  } finally {
+    fs.writeFileSync(file, good);
+    await call(B.endpoint, "reload", [], 50000);
+  }
+});
+
 scenario("quit via the channel ends the hub", async () => {
   await quitHub(A, hubPids(A)[0]);
   hubA = null;

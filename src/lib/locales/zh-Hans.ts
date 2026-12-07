@@ -204,6 +204,8 @@ export const zhHans: PartialDict = {
   "editor.tabWhen": "运行时间",
   "editor.runEveryHint": "每隔这么多分钟启动此应用。",
   "editor.runAtHint": "每天在这些本地时间启动此应用，用逗号分隔（24 小时制）。",
+  "editor.runMissed": "补运行错过的计划",
+  "editor.runMissedHint": "如果计划时间到来时 Moonpool 未运行，则在 Moonpool 启动时运行该应用一次。",
   "editor.scheduleNote": "计划仅在 Moonpool 运行时生效；若应用仍在运行上一次的任务，则跳过本次。",
   "editor.notify": "出现问题时通知我",
   "editor.notifyHint": "应用崩溃、健康检查失败或 Moonpool 放弃重启时，显示桌面通知。",

@@ -48,6 +48,7 @@
     notify: initial?.notify ?? false,
     runEvery: initial?.runEvery != null ? String(initial.runEvery) : "",
     runAt: initial?.runAt ?? "",
+    runMissed: initial?.runMissed ?? false,
     restart: initial?.restart ?? "",
     restartDelay: initial?.restartDelay != null ? String(initial.restartDelay) : "",
     maxRestarts: initial?.maxRestarts != null ? String(initial.maxRestarts) : "",
@@ -72,14 +73,14 @@
     | "name" | "group" | "type" | "note"
     | "cwd" | "command" | "port" | "url" | "openBrowser"
     | "startAtLogin" | "startDelay"
-    | "runEvery" | "runAt"
+    | "runEvery" | "runAt" | "runMissed"
     | "notify" | "restart" | "restartDelay" | "maxRestarts" | "healthUrl" | "healthInterval" | "healthFailures"
     | "processName" | "mcpProcessName" | "killMode" | "stopCommand" | "env";
   let tabs = $derived([
     { id: "general", label: t("editor.tabGeneral"), fields: ["name", "group", "type", "note"] as FieldId[] },
     { id: "launch", label: t("editor.tabLaunch"), fields: ["cwd", "command", "port", "url", "openBrowser"] as FieldId[] },
     { id: "start", label: t("editor.tabStart"), fields: ["startAtLogin", "startDelay"] as FieldId[] },
-    { id: "when", label: t("editor.tabWhen"), fields: ["runEvery", "runAt"] as FieldId[] },
+    { id: "when", label: t("editor.tabWhen"), fields: ["runEvery", "runAt", "runMissed"] as FieldId[] },
     {
       id: "keep",
       label: t("editor.tabKeep"),
@@ -117,6 +118,7 @@
     startDelay: "startDelay delay seconds wait " + t("editor.startDelayHint"),
     runEvery: "runEvery schedule repeat interval minutes " + t("editor.runEveryHint"),
     runAt: "runAt schedule daily time clock " + t("editor.runAtHint"),
+    runMissed: "runMissed missed catch up skipped late schedule " + t("editor.runMissedHint"),
     notify: "notify notification alert toast crash " + t("editor.notifyHint"),
     restart: "restart crash exit supervise always on-failure " + t("editor.restartHint"),
     restartDelay: "restartDelay wait seconds " + t("editor.restartDelayHint"),
@@ -154,6 +156,8 @@
         return f.openBrowser;
       case "startAtLogin":
         return f.startAtLogin;
+      case "runMissed":
+        return f.runMissed;
       case "notify":
         return f.notify;
       case "restart":
@@ -324,6 +328,7 @@
       notify: f.notify || undefined,
       runEvery: counts.runEvery || undefined,
       runAt: f.runAt.trim() || undefined,
+      runMissed: (f.runAt.trim() || counts.runEvery) && f.runMissed ? true : undefined,
       startDelay: f.startAtLogin ? delay : undefined,
       restart: (f.restart && f.restart !== "never" ? f.restart : undefined) as AppEntry["restart"],
       restartDelay: restartOn ? counts.restartDelay : undefined,
@@ -403,6 +408,8 @@
   {:else if id === "runAt"}
     <label class="wide" title={t("editor.runAtHint")}><span class="lbl">runAt{@render dot(id)}</span><input bind:value={f.runAt} placeholder="08:30, 17:00" /></label>
     <div class="type-hint wide">{t("editor.scheduleNote")}</div>
+  {:else if id === "runMissed"}
+    <label class="check wide" title={t("editor.runMissedHint")}><input type="checkbox" bind:checked={f.runMissed} /> {t("editor.runMissed")}{@render dot(id)}</label>
   {:else if id === "notify"}
     <label class="check wide" title={t("editor.notifyHint")}><input type="checkbox" bind:checked={f.notify} /> {t("editor.notify")}{@render dot(id)}</label>
   {:else if id === "restart"}

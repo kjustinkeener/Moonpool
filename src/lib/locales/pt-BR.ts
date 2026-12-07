@@ -209,6 +209,8 @@ export const ptBR: PartialDict = {
   "editor.tabWhen": "Quando executar",
   "editor.runEveryHint": "Inicia este app a cada tantos minutos.",
   "editor.runAtHint": "Inicia este app todos os dias nestes horários locais, separados por vírgula (24 horas).",
+  "editor.runMissed": "Recuperar execuções perdidas",
+  "editor.runMissedHint": "Se um horário agendado passou enquanto o Moonpool não estava em execução, executa o app uma vez quando o Moonpool iniciar.",
   "editor.scheduleNote": "Os agendamentos só funcionam enquanto o Moonpool está aberto e pulam uma execução se o app ainda estiver rodando da anterior.",
   "editor.notify": "Avisar sobre problemas",
   "editor.notifyHint": "Mostra uma notificação quando o app falha, não passa na verificação de saúde ou o Moonpool desiste de reiniciá-lo.",

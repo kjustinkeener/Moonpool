@@ -205,6 +205,8 @@ export const ja: PartialDict = {
   "editor.tabWhen": "実行タイミング",
   "editor.runEveryHint": "この分数ごとにこのアプリを起動します。",
   "editor.runAtHint": "毎日、これらのローカル時刻にこのアプリを起動します（24 時間制、カンマ区切り）。",
+  "editor.runMissed": "実行できなかった分を補う",
+  "editor.runMissedHint": "Moonpool が起動していない間に予定時刻を過ぎた場合、Moonpool の起動時にアプリを一度実行します。",
   "editor.scheduleNote": "スケジュールは Moonpool の実行中のみ動作し、前回の実行が続いている場合はスキップされます。",
   "editor.notify": "問題を通知する",
   "editor.notifyHint": "アプリがクラッシュしたとき、ヘルスチェックに失敗したとき、または Moonpool が再起動を断念したときにデスクトップ通知を表示します。",

@@ -259,6 +259,8 @@ export const en = {
   "editor.tabWhen": "Run when",
   "editor.runEveryHint": "Launch this app every this many minutes.",
   "editor.runAtHint": "Launch this app every day at these local times, comma separated (24-hour clock).",
+  "editor.runMissed": "Catch up missed runs",
+  "editor.runMissedHint": "If a scheduled time passed while Moonpool was not running, run the app once when Moonpool starts.",
   "editor.scheduleNote": "Schedules run only while Moonpool is running, and skip a run if the app is still running from the last one.",
   "editor.notify": "Notify me about problems",
   "editor.notifyHint": "Shows a desktop notification when this app crashes, fails its health check, or Moonpool gives up restarting it.",

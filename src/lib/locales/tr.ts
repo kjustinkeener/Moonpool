@@ -210,6 +210,8 @@ export const tr: PartialDict = {
   "editor.tabWhen": "Ne zaman çalışsın",
   "editor.runEveryHint": "Bu uygulamayı bu kadar dakikada bir başlatır.",
   "editor.runAtHint": "Bu uygulamayı her gün bu yerel saatlerde başlatır, virgülle ayırın (24 saat).",
+  "editor.runMissed": "Kaçan çalıştırmaları yakala",
+  "editor.runMissedHint": "Moonpool çalışmıyorken planlı bir zaman geçtiyse, Moonpool başladığında uygulamayı bir kez çalıştırır.",
   "editor.scheduleNote": "Zamanlamalar yalnızca Moonpool çalışırken işler ve uygulama önceki çalıştırmadan hâlâ çalışıyorsa bir çalıştırmayı atlar.",
   "editor.notify": "Sorunlarda bildir",
   "editor.notifyHint": "Uygulama çöktüğünde, sağlık denetimini geçemediğinde veya Moonpool yeniden başlatmaktan vazgeçtiğinde masaüstü bildirimi gösterir.",

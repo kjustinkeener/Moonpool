@@ -21,6 +21,7 @@ export interface AppEntry {
   env?: Record<string, string>;
   runEvery?: number;
   runAt?: string;
+  runMissed?: boolean;
   notify?: boolean;
   startAtLogin?: boolean;
   startDelay?: number;

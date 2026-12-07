@@ -210,6 +210,8 @@ export const nl: PartialDict = {
   "editor.tabWhen": "Wanneer starten",
   "editor.runEveryHint": "Start deze app om de zoveel minuten.",
   "editor.runAtHint": "Start deze app elke dag op deze lokale tijden, gescheiden door komma's (24-uurs).",
+  "editor.runMissed": "Gemiste uitvoeringen inhalen",
+  "editor.runMissedHint": "Als een geplande tijd verstreek terwijl Moonpool niet draaide, wordt de app één keer gestart zodra Moonpool opstart.",
   "editor.scheduleNote": "Schema's werken alleen terwijl Moonpool draait en slaan een run over als de app nog draait van de vorige.",
   "editor.notify": "Waarschuw me bij problemen",
   "editor.notifyHint": "Toont een bureaubladmelding als de app crasht, de gezondheidscontrole niet haalt of Moonpool het herstarten opgeeft.",

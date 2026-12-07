@@ -127,6 +127,9 @@ struct AppEntry {
     /// Launch this app daily at these local times, comma separated (`08:30, 17:00`).
     #[serde(default, rename = "runAt", skip_serializing_if = "Option::is_none")]
     run_at: Option<String>,
+    /// Run once at startup when a scheduled run came due while Moonpool was not running.
+    #[serde(default, rename = "runMissed", skip_serializing_if = "std::ops::Not::not")]
+    run_missed: bool,
     /// Show a desktop notification when this app crashes, is restarted by its health
     /// check, or is given up on.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -1775,13 +1778,13 @@ pub(crate) fn child_webview2_dir() -> Option<std::ffi::OsString> {
         .unwrap_or_else(|| std::env::var_os("WEBVIEW2_USER_DATA_FOLDER"))
 }
 
-/// One line in an app's run history (this Moonpool session only).
-#[derive(Clone, Serialize)]
+/// One line in an app's run history, kept in `history.json` across restarts.
+#[derive(Clone, Serialize, Deserialize)]
 struct HistoryEvent {
     /// Unix milliseconds.
     at: u64,
     /// "start", "stop", "exit", "restart", "gave-up" or "health".
-    kind: &'static str,
+    kind: String,
     detail: String,
 }
 
@@ -1797,12 +1800,58 @@ fn record_history(id: &str, kind: &'static str, detail: impl Into<String>) {
     let v = m.entry(id.to_string()).or_default();
     v.push(HistoryEvent {
         at,
-        kind,
+        kind: kind.to_string(),
         detail: detail.into(),
     });
     if v.len() > HISTORY_KEEP {
         v.remove(0);
     }
+    if let Some(path) = history_file() {
+        if let Ok(text) = serde_json::to_string(&*m) {
+            let _ = std::fs::write(path, text);
+        }
+    }
+}
+
+fn history_file() -> Option<PathBuf> {
+    portable::data_dir().map(|d| d.join("history.json"))
+}
+
+/// Load the saved history at startup; a missing or unreadable file means none.
+fn load_history() {
+    let loaded: HashMap<String, Vec<HistoryEvent>> = history_file()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default();
+    *lock(HISTORY.get_or_init(Default::default)) = loaded;
+}
+
+/// When the scheduler last ticked, in unix ms (`schedule.json`): what "while Moonpool was
+/// not running" is measured against.
+fn schedule_file() -> Option<PathBuf> {
+    portable::data_dir().map(|d| d.join("schedule.json"))
+}
+
+fn load_last_alive() -> Option<u64> {
+    let text = std::fs::read_to_string(schedule_file()?).ok()?;
+    serde_json::from_str::<serde_json::Value>(&text).ok()?["lastAlive"].as_u64()
+}
+
+fn save_last_alive(ms: u64) {
+    if let Some(p) = schedule_file() {
+        let _ = std::fs::write(p, format!("{{\"lastAlive\":{ms}}}"));
+    }
+}
+
+/// Whether a `runAt` time fell between `prev_alive` and `now` (local wall clock).
+fn missed_run_at(times: &[u32], now: chrono::NaiveDateTime, prev_alive: chrono::NaiveDateTime) -> bool {
+    use chrono::Duration as D;
+    [now.date(), now.date() - D::days(1)].iter().any(|day| {
+        times.iter().any(|m| {
+            day.and_hms_opt(m / 60, m % 60, 0)
+                .is_some_and(|t| t > prev_alive && t <= now)
+        })
+    })
 }
 
 /// An app's run history as plain text for the control channel, oldest first.
@@ -1965,6 +2014,9 @@ fn spawn_scheduler(app: AppHandle) {
         let mut last_every: HashMap<String, Instant> = HashMap::new();
         // Which calendar minute each app last fired for `runAt`, so a 20s tick fires once.
         let mut last_at: HashMap<String, (chrono::NaiveDate, u32)> = HashMap::new();
+        // Read once: when Moonpool last ticked before this run, for catching up missed runs.
+        let prev_alive = load_last_alive();
+        let mut caught_up = false;
         loop {
             std::thread::sleep(Duration::from_secs(20));
             let Some(state) = app.try_state::<HubState>() else {
@@ -1976,9 +2028,36 @@ fn spawn_scheduler(app: AppHandle) {
                 .cloned()
                 .collect();
             let now = chrono::Local::now();
+            let now_ms = now.timestamp_millis().max(0) as u64;
             let minute = now.hour() * 60 + now.minute();
+            let catch_up = !caught_up;
+            caught_up = true;
+            save_last_alive(now_ms);
             for e in entries {
                 let mut due = false;
+                if catch_up && e.run_missed {
+                    if let Some(prev) = prev_alive {
+                        let prev_local = chrono::DateTime::from_timestamp_millis(prev as i64)
+                            .map(|t| t.with_timezone(&chrono::Local).naive_local());
+                        if let Some(prev_local) = prev_local {
+                            let at = e.run_at.as_deref().map(parse_run_times).unwrap_or_default();
+                            let every_due = e.run_every.filter(|m| *m > 0).is_some_and(|m| {
+                                get_app_history(e.id.clone())
+                                    .iter()
+                                    .rev()
+                                    .find(|h| h.kind == "start")
+                                    .is_some_and(|h| {
+                                        let due_at = h.at + m as u64 * 60_000;
+                                        due_at > prev && due_at <= now_ms
+                                    })
+                            });
+                            if every_due || missed_run_at(&at, now.naive_local(), prev_local) {
+                                log_line(&app, &format!("scheduled catch-up: {}", e.id));
+                                due = true;
+                            }
+                        }
+                    }
+                }
                 if let Some(mins) = e.run_every.filter(|m| *m > 0) {
                     let since = last_every.get(&e.id).copied().unwrap_or(begun);
                     if since.elapsed() >= Duration::from_secs(mins as u64 * 60) {
@@ -3837,6 +3916,7 @@ pub fn run() {
             if std::env::args().any(|a| a == autostart::HIDDEN_FLAG) {
                 spawn_login_launches(handle.clone());
             }
+            load_history();
             spawn_health_checker(handle.clone());
             spawn_scheduler(handle.clone());
             spawn_status_poller(handle);
@@ -4739,5 +4819,30 @@ mod schedule_tests {
         assert_eq!(parse_run_times("08:30, 17:00"), vec![510, 1020]);
         assert_eq!(parse_run_times("25:00, 9:5, nope, 00:00"), vec![545, 0]);
         assert!(parse_run_times("").is_empty());
+    }
+}
+
+#[cfg(test)]
+mod missed_run_tests {
+    use super::missed_run_at;
+    use chrono::NaiveDate;
+
+    fn at(d: u32, h: u32, m: u32) -> chrono::NaiveDateTime {
+        NaiveDate::from_ymd_opt(2026, 12, d).unwrap().and_hms_opt(h, m, 0).unwrap()
+    }
+
+    #[test]
+    fn a_time_inside_the_gap_is_missed() {
+        let times = [8 * 60 + 30];
+        assert!(missed_run_at(&times, at(6, 9, 0), at(5, 22, 0)));
+        assert!(missed_run_at(&times, at(6, 9, 0), at(6, 7, 0)));
+    }
+
+    #[test]
+    fn a_time_outside_the_gap_is_not() {
+        let times = [8 * 60 + 30];
+        assert!(!missed_run_at(&times, at(6, 8, 0), at(6, 7, 0)));
+        assert!(!missed_run_at(&times, at(6, 12, 0), at(6, 9, 0)));
+        assert!(!missed_run_at(&[], at(6, 12, 0), at(5, 0, 0)));
     }
 }
