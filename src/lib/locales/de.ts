@@ -185,6 +185,13 @@ export const de: PartialDict = {
     "Die Überschrift in der Seitenleiste, unter der diese App steht. Wählen Sie eine vorhandene Gruppe oder „+ Neue Gruppe“, um eine anzulegen.",
   "editor.newGroupPlaceholder": "Name der neuen Gruppe",
   "editor.pickExistingGroup": "Vorhandene Gruppe wählen",
+  "editor.tabGeneral": "Allgemein",
+  "editor.tabLaunch": "Start",
+  "editor.tabAdvanced": "Erweitert",
+  "editor.searchPlaceholder": "Einstellungen durchsuchen (Strg+F)",
+  "editor.openTab": "Tab öffnen",
+  "editor.noMatches": "Keine Treffer.",
+  "editor.changedFromDefault": "Vom Standard abweichend",
   "editor.newGroupOption": "+ Neue Gruppe...",
   "editor.typeHint":
     "Wie Moonpool die App startet und überwacht. web = Entwicklungsserver auf einem Port. desktop = native App, erkannt am Prozessnamen. static = öffnet nur eine URL. cli = führt einen Befehl in einem Terminal aus.",

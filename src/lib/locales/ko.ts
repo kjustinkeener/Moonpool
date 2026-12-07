@@ -180,6 +180,13 @@ export const ko: PartialDict = {
     "이 앱을 표시할 사이드바 제목입니다. 기존 그룹을 선택하거나 '+ 새 그룹'으로 추가하세요.",
   "editor.newGroupPlaceholder": "새 그룹 이름",
   "editor.pickExistingGroup": "기존 그룹 선택",
+  "editor.tabGeneral": "일반",
+  "editor.tabLaunch": "실행",
+  "editor.tabAdvanced": "고급",
+  "editor.searchPlaceholder": "설정 검색 (Ctrl+F)",
+  "editor.openTab": "탭 열기",
+  "editor.noMatches": "일치하는 항목이 없습니다.",
+  "editor.changedFromDefault": "기본값에서 변경됨",
   "editor.newGroupOption": "+ 새 그룹...",
   "editor.typeHint":
     "Moonpool이 앱을 실행하고 추적하는 방식입니다. web = 포트에서 대기하는 개발 서버. desktop = 프로세스 이름으로 추적하는 네이티브 앱. static = URL만 엽니다. cli = 터미널에서 명령을 실행합니다.",

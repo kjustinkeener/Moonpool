@@ -179,6 +179,13 @@ export const zhHant: PartialDict = {
     "這個應用程式所歸屬的側邊欄標題。可以選擇既有群組，或選「+ 新增群組」來新增一個。",
   "editor.newGroupPlaceholder": "新群組名稱",
   "editor.pickExistingGroup": "選擇既有群組",
+  "editor.tabGeneral": "一般",
+  "editor.tabLaunch": "啟動",
+  "editor.tabAdvanced": "進階",
+  "editor.searchPlaceholder": "搜尋設定 (Ctrl+F)",
+  "editor.openTab": "開啟分頁",
+  "editor.noMatches": "沒有符合的項目。",
+  "editor.changedFromDefault": "已修改（與預設值不同）",
   "editor.newGroupOption": "+ 新增群組...",
   "editor.typeHint":
     "Moonpool 如何執行與追蹤這個應用程式。web = 監聽某個連接埠的開發伺服器。desktop = 依處理程序名稱追蹤的原生應用程式。static = 只開啟一個網址。cli = 在終端機中執行一條命令。",

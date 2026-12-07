@@ -185,6 +185,13 @@ export const pl: PartialDict = {
     "Nagłówek na pasku bocznym, pod którym znajdzie się ta aplikacja. Wybierz istniejącą grupę albo „+ Nowa grupa”, aby dodać nową.",
   "editor.newGroupPlaceholder": "Nazwa nowej grupy",
   "editor.pickExistingGroup": "Wybierz istniejącą grupę",
+  "editor.tabGeneral": "Ogólne",
+  "editor.tabLaunch": "Uruchamianie",
+  "editor.tabAdvanced": "Zaawansowane",
+  "editor.searchPlaceholder": "Szukaj ustawień (Ctrl+F)",
+  "editor.openTab": "Otwórz kartę",
+  "editor.noMatches": "Brak wyników.",
+  "editor.changedFromDefault": "Zmieniono względem domyślnych",
   "editor.newGroupOption": "+ Nowa grupa...",
   "editor.typeHint":
     "Sposób, w jaki Moonpool uruchamia i śledzi aplikację. web = serwer deweloperski na porcie. desktop = aplikacja natywna śledzona po nazwie procesu. static = tylko otwiera adres URL. cli = uruchamia polecenie w terminalu.",

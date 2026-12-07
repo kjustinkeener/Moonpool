@@ -106,7 +106,9 @@
   .page {
     box-sizing: border-box;
     height: 100vh;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     padding: 20px 22px;
     background: color-mix(in srgb, var(--bg-panel) calc(var(--app-alpha) * 100%), transparent);
     color: var(--text);

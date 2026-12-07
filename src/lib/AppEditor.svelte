@@ -56,6 +56,66 @@
   });
   let error = $state("");
 
+  // Tabs show one group of fields at a time; search lists matches across all of them.
+  type FieldId =
+    | "name" | "group" | "type" | "note"
+    | "cwd" | "command" | "port" | "url" | "openBrowser"
+    | "processName" | "mcpProcessName" | "killMode" | "stopCommand" | "env";
+  let tabs = $derived([
+    { id: "general", label: t("editor.tabGeneral"), fields: ["name", "group", "type", "note"] as FieldId[] },
+    { id: "launch", label: t("editor.tabLaunch"), fields: ["cwd", "command", "port", "url", "openBrowser"] as FieldId[] },
+    { id: "advanced", label: t("editor.tabAdvanced"), fields: ["processName", "mcpProcessName", "killMode", "stopCommand", "env"] as FieldId[] },
+  ]);
+  let tab = $state("general");
+  let query = $state("");
+  let q = $derived(query.trim().toLowerCase());
+  let searchEl: HTMLInputElement | undefined = $state();
+
+  // What a search matches: the apps.json key plus the hint text.
+  let fieldText = $derived<Record<FieldId, string>>({
+    name: "name " + t("editor.nameHint"),
+    group: "group " + t("editor.groupHint"),
+    type: "type " + t("editor.typeHint"),
+    note: "note " + t("editor.noteHint"),
+    cwd: "cwd folder " + t("editor.cwdHint"),
+    command: "command " + t("editor.commandHint"),
+    port: "port " + t("editor.portHint"),
+    url: "url " + t("editor.urlHint"),
+    openBrowser: "open browser " + t("editor.openBrowserHint"),
+    processName: "processName " + t("editor.processNameHint"),
+    mcpProcessName: "mcpProcessName " + t("editor.mcpProcessNameHint"),
+    killMode: "killMode kill stop " + t("editor.killModeHint"),
+    stopCommand: "stopCommand stop " + t("editor.stopCommandHint"),
+    env: "env environment " + t("editor.envLabel"),
+  });
+  let results = $derived(
+    tabs
+      .map((tb) => ({
+        ...tb,
+        hits: tb.fields.filter(
+          (id) => tb.label.toLowerCase().includes(q) || fieldText[id].toLowerCase().includes(q),
+        ),
+      }))
+      .filter((tb) => tb.hits.length > 0),
+  );
+  let current = $derived(tabs.find((tb) => tb.id === tab) ?? tabs[0]);
+
+  // A field counts as changed when it differs from a fresh app's value.
+  function changed(id: FieldId): boolean {
+    switch (id) {
+      case "group":
+        return f.group !== "Web apps";
+      case "type":
+        return f.type !== "web";
+      case "openBrowser":
+        return f.openBrowser;
+      default: {
+        const v = f[id];
+        return v != null && String(v).trim() !== "";
+      }
+    }
+  }
+
   // Portable mode drives the amber "won't move with this folder" hints on path
   // fields. Only relevant when running portable; installed mode never warns.
   let portable = $state(false);
@@ -161,6 +221,8 @@
   function save() {
     if (!f.name.trim()) {
       error = t("editor.nameRequired");
+      query = "";
+      tab = "general";
       return;
     }
     const portText = String(f.port).trim();
@@ -170,6 +232,8 @@
       (!Number.isInteger(port) || port < 1 || port > 65535)
     ) {
       error = "port must be a whole number from 1 to 65535";
+      query = "";
+      tab = "launch";
       return;
     }
     const env: Record<string, string> = {};
@@ -199,64 +263,138 @@
   }
 </script>
 
-{#snippet body()}
-    <h2>{isNew ? t("editor.addApp") : t("editor.editApp")}</h2>
+{#snippet dot(id: FieldId)}{#if changed(id)}<span class="dot" title={t("editor.changedFromDefault")}></span>{/if}{/snippet}
 
-    <div class="grid">
-      <!-- Field labels (name, group, cwd, ...) are the literal apps.json keys the
-           user edits by hand, so they stay English. The hints beside them do not. -->
-      <label title={t("editor.nameHint")}>name<input bind:value={f.name} placeholder={t("editor.namePlaceholder")} /></label>
-      <label title={t("editor.groupHint")}>
-        group
-        {#if customGroup}
-          <div class="new-group">
-            <input bind:value={f.group} placeholder={t("editor.newGroupPlaceholder")} />
-            <button type="button" class="back-link" title={t("editor.pickExistingGroup")} onclick={backToGroupList}>{t("editor.backToList")}</button>
-          </div>
+{#snippet field(id: FieldId)}
+  <!-- Field labels (name, group, cwd, ...) are the literal apps.json keys the
+       user edits by hand, so they stay English. The hints beside them do not. -->
+  {#if id === "name"}
+    <label class="wide" title={t("editor.nameHint")}><span class="lbl">name{@render dot(id)}</span><input bind:value={f.name} placeholder={t("editor.namePlaceholder")} /></label>
+  {:else if id === "group"}
+    <label class="wide" title={t("editor.groupHint")}>
+      <span class="lbl">group{@render dot(id)}</span>
+      {#if customGroup}
+        <div class="new-group">
+          <input bind:value={f.group} placeholder={t("editor.newGroupPlaceholder")} />
+          <button type="button" class="back-link" title={t("editor.pickExistingGroup")} onclick={backToGroupList}>{t("editor.backToList")}</button>
+        </div>
+      {:else}
+        <select bind:value={f.group} onchange={onGroupSelect}>
+          {#each groupOptions as g (g)}<option value={g}>{g}</option>{/each}
+          <option value="__new__">{t("editor.newGroupOption")}</option>
+        </select>
+      {/if}
+    </label>
+  {:else if id === "type"}
+    <label class="wide" title={t("editor.typeHint")}>
+      <span class="lbl">type{@render dot(id)}</span>
+      <select bind:value={f.type}>
+        <option value="web">web</option>
+        <option value="desktop">desktop</option>
+        <option value="static">static</option>
+        <option value="cli">cli</option>
+      </select>
+    </label>
+    <div class="type-hint">{ti.hint}</div>
+  {:else if id === "note"}
+    <label class="wide" title={t("editor.noteHint")}><span class="lbl">note{@render dot(id)}</span><input bind:value={f.note} placeholder={t("editor.notePlaceholder")} /></label>
+  {:else if id === "cwd"}
+    <label class="wide" class:dim={!ti.fields.includes("cwd")} title={t("editor.cwdHint")}>
+      <span class="lbl">cwd{@render dot(id)}{#if cwdWarn}<span class="warn" title={t("editor.portableWarn")}>{t("editor.notPortable")}</span>{/if}</span>
+      <input bind:value={f.cwd} class:warned={cwdWarn} placeholder={ti.ph.cwd ?? "path to the app folder"} />
+    </label>
+  {:else if id === "command"}
+    <label class="wide" class:dim={!ti.fields.includes("command")} title={t("editor.commandHint")}><span class="lbl">command{@render dot(id)}</span><input bind:value={f.command} placeholder={ti.ph.command ?? t("editor.phCommand")} /></label>
+  {:else if id === "port"}
+    <label class:dim={!ti.fields.includes("port")} title={t("editor.portHint")}><span class="lbl">port{@render dot(id)}</span><input type="number" inputmode="numeric" min="1" max="65535" step="1" bind:value={f.port} placeholder={ti.ph.port ?? "3000"} /></label>
+  {:else if id === "url"}
+    <label class="wide" class:dim={!ti.fields.includes("url")} title={t("editor.urlHint")}>
+      <span class="lbl">url{@render dot(id)}{#if urlWarn}<span class="warn" title={t("editor.portableWarn")}>{t("editor.notPortable")}</span>{/if}</span>
+      <input bind:value={f.url} class:warned={urlWarn} placeholder={ti.ph.url ?? "http://localhost:3000"} />
+    </label>
+  {:else if id === "openBrowser"}
+    <label class="check wide" class:dim={!ti.fields.includes("openBrowser")} title={t("editor.openBrowserHint")}><input type="checkbox" bind:checked={f.openBrowser} /> {t("editor.openBrowser")}</label>
+  {:else if id === "processName"}
+    <label class="wide" class:dim={!ti.fields.includes("processName")} title={t("editor.processNameHint")}><span class="lbl">processName{@render dot(id)}</span><input bind:value={f.processName} placeholder={ti.ph.processName ?? "my-app"} /></label>
+  {:else if id === "mcpProcessName"}
+    <label class="wide" title={t("editor.mcpProcessNameHint")}><span class="lbl">mcpProcessName{@render dot(id)}</span><input bind:value={f.mcpProcessName} placeholder="my-app-mcp-*" /></label>
+  {:else if id === "killMode"}
+    <label class="wide" title={t("editor.killModeHint")}>
+      <span class="lbl">killMode{@render dot(id)}</span>
+      <select bind:value={f.killMode}>
+        <option value="">{t("editor.killModeDefault")}</option>
+        <option value="processName">processName</option>
+        <option value="port">port</option>
+        <option value="command">command</option>
+        <option value="none">none</option>
+      </select>
+    </label>
+    <div class="type-hint wide">{killNote}</div>
+  {:else if id === "stopCommand"}
+    <label class="wide" class:dim={f.killMode !== "command"} title={t("editor.stopCommandHint")}><span class="lbl">stopCommand{@render dot(id)}</span><input bind:value={f.stopCommand} placeholder="docker compose stop app" /></label>
+  {:else if id === "env"}
+    <label class="wide" title={t("editor.envHint")}><span class="lbl">{t("editor.envLabel")}{@render dot(id)}</span><textarea bind:value={f.env} rows="4" placeholder="PORT=3000"></textarea></label>
+  {/if}
+{/snippet}
+
+{#snippet body()}
+  <div class="editor" class:windowed>
+    <div class="top">
+      <h2>{isNew ? t("editor.addApp") : t("editor.editApp")}</h2>
+      <input
+        class="search"
+        type="search"
+        bind:this={searchEl}
+        bind:value={query}
+        placeholder={t("editor.searchPlaceholder")}
+        aria-label={t("editor.searchPlaceholder")}
+      />
+    </div>
+
+    <div class="main">
+      <div class="rail" role="tablist">
+        {#each tabs as tb (tb.id)}
+          {@const hitCount = q ? (results.find((r) => r.id === tb.id)?.hits.length ?? 0) : 0}
+          <button
+            type="button"
+            role="tab"
+            class="tabbtn"
+            class:on={!q && tb.id === tab}
+            aria-selected={!q && tb.id === tab}
+            onclick={() => {
+              query = "";
+              tab = tb.id;
+            }}
+          >
+            <span>{tb.label}</span>
+            {#if q}
+              {#if hitCount}<span class="count">{hitCount}</span>{/if}
+            {:else if tb.fields.some(changed)}
+              <span class="dot" title={t("editor.changedFromDefault")}></span>
+            {/if}
+          </button>
+        {/each}
+      </div>
+
+      <div class="pane">
+        {#if q}
+          {#each results as r (r.id)}
+            <div class="rg">
+              <span>{r.label}</span>
+              <button type="button" class="back-link" onclick={() => { query = ""; tab = r.id; }}>{t("editor.openTab")}</button>
+            </div>
+            <div class="grid">
+              {#each r.hits as id (id)}{@render field(id)}{/each}
+            </div>
+          {:else}
+            <div class="type-hint">{t("editor.noMatches")}</div>
+          {/each}
         {:else}
-          <select bind:value={f.group} onchange={onGroupSelect}>
-            {#each groupOptions as g (g)}<option value={g}>{g}</option>{/each}
-            <option value="__new__">{t("editor.newGroupOption")}</option>
-          </select>
+          <div class="grid">
+            {#each current.fields as id (id)}{@render field(id)}{/each}
+          </div>
         {/if}
-      </label>
-      <label title={t("editor.typeHint")}>
-        type
-        <select bind:value={f.type}>
-          <option value="web">web</option>
-          <option value="desktop">desktop</option>
-          <option value="static">static</option>
-          <option value="cli">cli</option>
-        </select>
-      </label>
-      <div class="type-hint">{ti.hint}</div>
-      <label class="wide" class:dim={!ti.fields.includes("cwd")} title={t("editor.cwdHint")}>
-        <span class="lbl">cwd{#if cwdWarn}<span class="warn" title={t("editor.portableWarn")}>{t("editor.notPortable")}</span>{/if}</span>
-        <input bind:value={f.cwd} class:warned={cwdWarn} placeholder={ti.ph.cwd ?? "path to the app folder"} />
-      </label>
-      <label class="wide" class:dim={!ti.fields.includes("command")} title={t("editor.commandHint")}>command<input bind:value={f.command} placeholder={ti.ph.command ?? t("editor.phCommand")} /></label>
-      <label class:dim={!ti.fields.includes("port")} title={t("editor.portHint")}>port<input type="number" inputmode="numeric" min="1" max="65535" step="1" bind:value={f.port} placeholder={ti.ph.port ?? "3000"} /></label>
-      <label class:dim={!ti.fields.includes("processName")} title={t("editor.processNameHint")}>processName<input bind:value={f.processName} placeholder={ti.ph.processName ?? "my-app"} /></label>
-      <label class="wide" title={t("editor.mcpProcessNameHint")}>mcpProcessName<input bind:value={f.mcpProcessName} placeholder="my-app-mcp-*" /></label>
-      <label title={t("editor.killModeHint")}>
-        killMode
-        <select bind:value={f.killMode}>
-          <option value="">{t("editor.killModeDefault")}</option>
-          <option value="processName">processName</option>
-          <option value="port">port</option>
-          <option value="command">command</option>
-          <option value="none">none</option>
-        </select>
-      </label>
-      <div class="type-hint wide">{killNote}</div>
-      <label class="wide" class:dim={f.killMode !== "command"} title={t("editor.stopCommandHint")}>stopCommand<input bind:value={f.stopCommand} placeholder="docker compose stop app" /></label>
-      <label class="wide" class:dim={!ti.fields.includes("url")} title={t("editor.urlHint")}>
-        <span class="lbl">url{#if urlWarn}<span class="warn" title={t("editor.portableWarn")}>{t("editor.notPortable")}</span>{/if}</span>
-        <input bind:value={f.url} class:warned={urlWarn} placeholder={ti.ph.url ?? "http://localhost:3000"} />
-      </label>
-      <label class="check" class:dim={!ti.fields.includes("openBrowser")} title={t("editor.openBrowserHint")}><input type="checkbox" bind:checked={f.openBrowser} /> {t("editor.openBrowser")}</label>
-      <label class="wide" title={t("editor.envHint")}>{t("editor.envLabel")}<textarea bind:value={f.env} rows="2" placeholder="PORT=3000"></textarea></label>
-      <label class="wide" title={t("editor.noteHint")}>note<input bind:value={f.note} placeholder={t("editor.notePlaceholder")} /></label>
+      </div>
     </div>
 
     {#if error}<div class="err">{error}</div>{/if}
@@ -269,23 +407,121 @@
       <button class="btn" onclick={maybeClose}>{t("common.cancel")}</button>
       <button class="btn primary" onclick={save}>{t("common.save")}</button>
     </div>
+  </div>
 {/snippet}
 
-<svelte:window onkeydown={(e) => windowed && e.key === "Escape" && maybeClose()} />
+<svelte:window
+  onkeydown={(e) => {
+    if (e.ctrlKey && e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      searchEl?.focus();
+    } else if (windowed && e.key === "Escape") {
+      maybeClose();
+    }
+  }}
+/>
 
 {#if windowed}
   {@render body()}
 {:else}
-  <Modal onClose={maybeClose} width="560px">
+  <Modal onClose={maybeClose} width="780px">
     {@render body()}
   </Modal>
 {/if}
 
 <style>
+  .editor {
+    display: flex;
+    flex-direction: column;
+    height: 520px;
+    min-height: 0;
+  }
+  .editor.windowed {
+    flex: 1;
+    height: auto;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
   h2 {
-    margin: 0 0 14px;
+    margin: 0;
     font-size: 16px;
     color: var(--text-strong);
+  }
+  .search {
+    flex: 1;
+    max-width: 300px;
+    margin-left: auto;
+  }
+  .main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    border-top: 1px solid var(--border);
+  }
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 130px;
+    flex: none;
+    padding: 10px 10px 10px 0;
+    border-right: 1px solid var(--border);
+  }
+  .tabbtn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: none;
+    border: none;
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: left;
+    cursor: pointer;
+  }
+  .tabbtn:hover {
+    background: var(--bg-elevated);
+  }
+  .tabbtn.on {
+    background: var(--bg-elevated);
+    color: var(--text-strong);
+  }
+  .count {
+    font-size: 10px;
+    color: var(--on-accent);
+    background: var(--accent);
+    border-radius: 8px;
+    padding: 0 6px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .pane {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 12px 0 12px 16px;
+  }
+  .rg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin: 4px 0 8px;
+  }
+  .rg:not(:first-child) {
+    margin-top: 16px;
   }
   .grid {
     display: grid;
@@ -321,7 +557,7 @@
   .lbl {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
   /* Amber = caveat, not error: the path still works, it just won't travel with a
      portable bundle. Passive badge on the field's label. */
@@ -391,7 +627,9 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 16px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
   }
   .spacer {
     flex: 1;

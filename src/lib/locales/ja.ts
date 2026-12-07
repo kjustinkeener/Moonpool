@@ -180,6 +180,13 @@ export const ja: PartialDict = {
     "このアプリを表示するサイドバーの見出しです。既存のグループを選ぶか、「+ 新しいグループ」で追加してください。",
   "editor.newGroupPlaceholder": "新しいグループ名",
   "editor.pickExistingGroup": "既存のグループを選択",
+  "editor.tabGeneral": "一般",
+  "editor.tabLaunch": "起動",
+  "editor.tabAdvanced": "詳細設定",
+  "editor.searchPlaceholder": "設定を検索 (Ctrl+F)",
+  "editor.openTab": "タブを開く",
+  "editor.noMatches": "一致する項目がありません。",
+  "editor.changedFromDefault": "既定値から変更済み",
   "editor.newGroupOption": "+ 新しいグループ...",
   "editor.typeHint":
     "Moonpool がアプリをどう起動し、どう監視するかです。web = ポートで待ち受ける開発サーバー。desktop = プロセス名で監視するネイティブアプリ。static = URL を開くだけ。cli = ターミナルでコマンドを実行。",

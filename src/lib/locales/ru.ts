@@ -185,6 +185,13 @@ export const ru: PartialDict = {
     "Заголовок на боковой панели, под которым будет это приложение. Выберите существующую группу или пункт «+ Новая группа», чтобы создать новую.",
   "editor.newGroupPlaceholder": "Название новой группы",
   "editor.pickExistingGroup": "Выберите существующую группу",
+  "editor.tabGeneral": "Основные",
+  "editor.tabLaunch": "Запуск",
+  "editor.tabAdvanced": "Дополнительно",
+  "editor.searchPlaceholder": "Поиск настроек (Ctrl+F)",
+  "editor.openTab": "Открыть вкладку",
+  "editor.noMatches": "Ничего не найдено.",
+  "editor.changedFromDefault": "Изменено относительно значения по умолчанию",
   "editor.newGroupOption": "+ Новая группа...",
   "editor.typeHint":
     "Как Moonpool запускает и отслеживает приложение. web = сервер разработки на порту. desktop = обычное приложение, отслеживаемое по имени процесса. static = просто открывает URL. cli = выполняет команду в терминале.",

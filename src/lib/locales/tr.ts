@@ -185,6 +185,13 @@ export const tr: PartialDict = {
     "Bu uygulamanın kenar çubuğunda altında listeleneceği başlık. Mevcut bir grubu seçin ya da yeni bir tane eklemek için '+ Yeni grup' seçeneğini kullanın.",
   "editor.newGroupPlaceholder": "Yeni grup adı",
   "editor.pickExistingGroup": "Mevcut bir grup seçin",
+  "editor.tabGeneral": "Genel",
+  "editor.tabLaunch": "Başlatma",
+  "editor.tabAdvanced": "Gelişmiş",
+  "editor.searchPlaceholder": "Ayarlarda ara (Ctrl+F)",
+  "editor.openTab": "Sekmeyi aç",
+  "editor.noMatches": "Eşleşme yok.",
+  "editor.changedFromDefault": "Varsayılandan değiştirildi",
   "editor.newGroupOption": "+ Yeni grup...",
   "editor.typeHint":
     "Moonpool'un uygulamayı nasıl çalıştırıp izleyeceği. web = bir bağlantı noktasında çalışan geliştirme sunucusu. desktop = süreç adına göre izlenen yerel uygulama. static = yalnızca bir URL açar. cli = terminalde bir komut çalıştırır.",

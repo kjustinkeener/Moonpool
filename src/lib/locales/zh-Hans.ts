@@ -179,6 +179,13 @@ export const zhHans: PartialDict = {
     "这个应用归入的侧边栏标题。可以选择已有分组，或选“+ 新建分组”来新增一个。",
   "editor.newGroupPlaceholder": "新分组名称",
   "editor.pickExistingGroup": "选择已有分组",
+  "editor.tabGeneral": "常规",
+  "editor.tabLaunch": "启动",
+  "editor.tabAdvanced": "高级",
+  "editor.searchPlaceholder": "搜索设置 (Ctrl+F)",
+  "editor.openTab": "打开标签页",
+  "editor.noMatches": "没有匹配项。",
+  "editor.changedFromDefault": "已修改（与默认值不同）",
   "editor.newGroupOption": "+ 新建分组...",
   "editor.typeHint":
     "Moonpool 如何运行和跟踪这个应用。web = 监听某个端口的开发服务器。desktop = 按进程名跟踪的原生应用。static = 只打开一个网址。cli = 在终端里执行一条命令。",

@@ -185,6 +185,13 @@ export const nl: PartialDict = {
     "De kop in de zijbalk waaronder deze app komt te staan. Kies een bestaande groep of kies “+ Nieuwe groep” om er een toe te voegen.",
   "editor.newGroupPlaceholder": "Naam van de nieuwe groep",
   "editor.pickExistingGroup": "Kies een bestaande groep",
+  "editor.tabGeneral": "Algemeen",
+  "editor.tabLaunch": "Starten",
+  "editor.tabAdvanced": "Geavanceerd",
+  "editor.searchPlaceholder": "Instellingen zoeken (Ctrl+F)",
+  "editor.openTab": "Tabblad openen",
+  "editor.noMatches": "Niets gevonden.",
+  "editor.changedFromDefault": "Gewijzigd t.o.v. standaard",
   "editor.newGroupOption": "+ Nieuwe groep...",
   "editor.typeHint":
     "Hoe Moonpool de app start en volgt. web = dev-server op een poort. desktop = native app, herkend aan de procesnaam. static = opent alleen een URL. cli = voert een commando uit in een terminal.",

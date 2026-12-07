@@ -234,6 +234,13 @@ export const en = {
     "The sidebar heading this app is listed under. Pick an existing group or choose '+ New group' to add one.",
   "editor.newGroupPlaceholder": "New group name",
   "editor.pickExistingGroup": "Pick an existing group",
+  "editor.tabGeneral": "General",
+  "editor.tabLaunch": "Launch",
+  "editor.tabAdvanced": "Advanced",
+  "editor.searchPlaceholder": "Search settings (Ctrl+F)",
+  "editor.openTab": "Open tab",
+  "editor.noMatches": "Nothing matches that search.",
+  "editor.changedFromDefault": "Changed from the default",
   "editor.newGroupOption": "+ New group...",
   "editor.typeHint":
     "How Moonpool runs and tracks the app. web = dev server on a port. desktop = native app tracked by process name. static = just opens a URL. cli = runs a command in a terminal.",
