@@ -45,6 +45,12 @@
     openBrowser: initial?.openBrowser ?? false,
     startAtLogin: initial?.startAtLogin ?? false,
     startDelay: initial?.startDelay != null ? String(initial.startDelay) : "",
+    restart: initial?.restart ?? "",
+    restartDelay: initial?.restartDelay != null ? String(initial.restartDelay) : "",
+    maxRestarts: initial?.maxRestarts != null ? String(initial.maxRestarts) : "",
+    healthUrl: initial?.healthUrl ?? "",
+    healthInterval: initial?.healthInterval != null ? String(initial.healthInterval) : "",
+    healthFailures: initial?.healthFailures != null ? String(initial.healthFailures) : "",
     processName: initial?.processName ?? "",
     mcpProcessName: initial?.mcpProcessName ?? "",
     killMode: initial?.killMode ?? "",
@@ -63,11 +69,17 @@
     | "name" | "group" | "type" | "note"
     | "cwd" | "command" | "port" | "url" | "openBrowser"
     | "startAtLogin" | "startDelay"
+    | "restart" | "restartDelay" | "maxRestarts" | "healthUrl" | "healthInterval" | "healthFailures"
     | "processName" | "mcpProcessName" | "killMode" | "stopCommand" | "env";
   let tabs = $derived([
     { id: "general", label: t("editor.tabGeneral"), fields: ["name", "group", "type", "note"] as FieldId[] },
     { id: "launch", label: t("editor.tabLaunch"), fields: ["cwd", "command", "port", "url", "openBrowser"] as FieldId[] },
     { id: "start", label: t("editor.tabStart"), fields: ["startAtLogin", "startDelay"] as FieldId[] },
+    {
+      id: "keep",
+      label: t("editor.tabKeep"),
+      fields: ["restart", "restartDelay", "maxRestarts", "healthUrl", "healthInterval", "healthFailures"] as FieldId[],
+    },
     { id: "advanced", label: t("editor.tabAdvanced"), fields: ["processName", "mcpProcessName", "killMode", "stopCommand", "env"] as FieldId[] },
   ]);
   let tab = $state("general");
@@ -88,6 +100,12 @@
     openBrowser: "open browser " + t("editor.openBrowserHint"),
     startAtLogin: "startAtLogin start at login autostart boot " + t("editor.startAtLoginHint"),
     startDelay: "startDelay delay seconds wait " + t("editor.startDelayHint"),
+    restart: "restart crash exit supervise always on-failure " + t("editor.restartHint"),
+    restartDelay: "restartDelay wait seconds " + t("editor.restartDelayHint"),
+    maxRestarts: "maxRestarts retries limit give up " + t("editor.maxRestartsHint"),
+    healthUrl: "healthUrl health check watchdog ping " + t("editor.healthUrlHint"),
+    healthInterval: "healthInterval health check seconds " + t("editor.healthIntervalHint"),
+    healthFailures: "healthFailures health check failed " + t("editor.healthFailuresHint"),
     processName: "processName " + t("editor.processNameHint"),
     mcpProcessName: "mcpProcessName " + t("editor.mcpProcessNameHint"),
     killMode: "killMode kill stop " + t("editor.killModeHint"),
@@ -104,6 +122,7 @@
       }))
       .filter((tb) => tb.hits.length > 0),
   );
+  let restartOn = $derived(f.restart !== "" && f.restart !== "never");
   let current = $derived(tabs.find((tb) => tb.id === tab) ?? tabs[0]);
 
   // A field counts as changed when it differs from a fresh app's value.
@@ -117,6 +136,8 @@
         return f.openBrowser;
       case "startAtLogin":
         return f.startAtLogin;
+      case "restart":
+        return f.restart !== "" && f.restart !== "never";
       default: {
         const v = f[id];
         return v != null && String(v).trim() !== "";
@@ -251,6 +272,18 @@
       tab = "start";
       return;
     }
+    const counts: Record<string, number | undefined> = {};
+    for (const k of ["restartDelay", "maxRestarts", "healthInterval", "healthFailures"] as const) {
+      const raw = f[k].trim();
+      const n = raw === "" ? undefined : Number(raw);
+      if (n !== undefined && (!Number.isInteger(n) || n < 0)) {
+        error = `${k} must be a whole number`;
+        query = "";
+        tab = "keep";
+        return;
+      }
+      counts[k] = n;
+    }
     const env: Record<string, string> = {};
     for (const line of f.env.split("\n")) {
       const kv = line.trim();
@@ -269,6 +302,12 @@
       openBrowser: f.openBrowser,
       startAtLogin: f.startAtLogin || undefined,
       startDelay: f.startAtLogin ? delay : undefined,
+      restart: (f.restart && f.restart !== "never" ? f.restart : undefined) as AppEntry["restart"],
+      restartDelay: restartOn ? counts.restartDelay : undefined,
+      maxRestarts: restartOn ? counts.maxRestarts : undefined,
+      healthUrl: f.healthUrl.trim() || undefined,
+      healthInterval: f.healthUrl.trim() ? counts.healthInterval : undefined,
+      healthFailures: f.healthUrl.trim() ? counts.healthFailures : undefined,
       processName: f.processName.trim() || undefined,
       mcpProcessName: f.mcpProcessName.trim() || undefined,
       killMode: (f.killMode || undefined) as AppEntry["killMode"],
@@ -336,6 +375,25 @@
     <div class="type-hint wide">{t("editor.startAtLoginNote")}</div>
   {:else if id === "startDelay"}
     <label class:dim={!f.startAtLogin} title={t("editor.startDelayHint")}><span class="lbl">startDelay{@render dot(id)}</span><input type="number" inputmode="numeric" min="0" step="1" bind:value={f.startDelay} placeholder="0" /></label>
+  {:else if id === "restart"}
+    <label class="wide" title={t("editor.restartHint")}>
+      <span class="lbl">restart{@render dot(id)}</span>
+      <select bind:value={f.restart}>
+        <option value="">{t("editor.restartNever")}</option>
+        <option value="on-failure">{t("editor.restartOnFailure")}</option>
+        <option value="always">{t("editor.restartAlways")}</option>
+      </select>
+    </label>
+  {:else if id === "restartDelay"}
+    <label class:dim={!restartOn} title={t("editor.restartDelayHint")}><span class="lbl">restartDelay{@render dot(id)}</span><input type="number" inputmode="numeric" min="0" step="1" bind:value={f.restartDelay} placeholder="3" /></label>
+  {:else if id === "maxRestarts"}
+    <label class:dim={!restartOn} title={t("editor.maxRestartsHint")}><span class="lbl">maxRestarts{@render dot(id)}</span><input type="number" inputmode="numeric" min="0" step="1" bind:value={f.maxRestarts} placeholder="5" /></label>
+  {:else if id === "healthUrl"}
+    <label class="wide" title={t("editor.healthUrlHint")}><span class="lbl">healthUrl{@render dot(id)}</span><input bind:value={f.healthUrl} placeholder="http://localhost:3000/health" /></label>
+  {:else if id === "healthInterval"}
+    <label class:dim={!f.healthUrl.trim()} title={t("editor.healthIntervalHint")}><span class="lbl">healthInterval{@render dot(id)}</span><input type="number" inputmode="numeric" min="1" step="1" bind:value={f.healthInterval} placeholder="30" /></label>
+  {:else if id === "healthFailures"}
+    <label class:dim={!f.healthUrl.trim()} title={t("editor.healthFailuresHint")}><span class="lbl">healthFailures{@render dot(id)}</span><input type="number" inputmode="numeric" min="1" step="1" bind:value={f.healthFailures} placeholder="3" /></label>
   {:else if id === "processName"}
     <label class="wide" class:dim={!ti.fields.includes("processName")} title={t("editor.processNameHint")}><span class="lbl">processName{@render dot(id)}</span><input bind:value={f.processName} placeholder={ti.ph.processName ?? "my-app"} /></label>
   {:else if id === "mcpProcessName"}

@@ -125,6 +125,26 @@ struct AppEntry {
     /// Seconds to wait after Moonpool starts before launching this app at login.
     #[serde(default, rename = "startDelay", skip_serializing_if = "Option::is_none")]
     start_delay: Option<u32>,
+    /// What to do when the app exits by itself (not via Stop): "never" (default),
+    /// "on-failure" (non-zero exit only) or "always".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    restart: Option<String>,
+    /// Seconds to wait before an automatic restart (default 3).
+    #[serde(default, rename = "restartDelay", skip_serializing_if = "Option::is_none")]
+    restart_delay: Option<u32>,
+    /// Give up after this many restarts in a row (default 5; 0 = never give up). A run that
+    /// stays up for a minute resets the count.
+    #[serde(default, rename = "maxRestarts", skip_serializing_if = "Option::is_none")]
+    max_restarts: Option<u32>,
+    /// URL polled while the app runs; a response below 400 is healthy.
+    #[serde(default, rename = "healthUrl", skip_serializing_if = "Option::is_none")]
+    health_url: Option<String>,
+    /// Seconds between health checks (default 30).
+    #[serde(default, rename = "healthInterval", skip_serializing_if = "Option::is_none")]
+    health_interval: Option<u32>,
+    /// Failed checks in a row before the app is restarted (default 3).
+    #[serde(default, rename = "healthFailures", skip_serializing_if = "Option::is_none")]
+    health_failures: Option<u32>,
 }
 
 #[derive(Clone, Serialize)]
@@ -323,6 +343,8 @@ struct RunningApp {
     /// this reliably takes down grandchildren that re-parented or outlived the top
     /// process - which a snapshot `taskkill /T` by PID would miss.
     group: platform::ProcessGroup,
+    /// When this run was spawned (a long run clears the restart count).
+    started: Instant,
     /// Monotonic id for THIS run of THIS app id. The reader thread captures its own
     /// generation and only tears the slot down if it still matches - otherwise a slow
     /// exit-cleanup from a prior run could evict/kill a fresh relaunch that reused the
@@ -1742,6 +1764,142 @@ pub(crate) fn child_webview2_dir() -> Option<std::ffi::OsString> {
         .unwrap_or_else(|| std::env::var_os("WEBVIEW2_USER_DATA_FOLDER"))
 }
 
+/// Consecutive automatic restarts per app, and the apps whose next launch is one of them
+/// (a manual launch is any launch not flagged here, and resets the count).
+static RESTARTS: std::sync::OnceLock<Mutex<HashMap<String, u32>>> = std::sync::OnceLock::new();
+static AUTO_LAUNCH: std::sync::OnceLock<Mutex<HashSet<String>>> = std::sync::OnceLock::new();
+fn restarts() -> &'static Mutex<HashMap<String, u32>> {
+    RESTARTS.get_or_init(Default::default)
+}
+fn auto_launch() -> &'static Mutex<HashSet<String>> {
+    AUTO_LAUNCH.get_or_init(Default::default)
+}
+/// A run that lasted this long counts as healthy and clears the restart count.
+const RESTART_HEALTHY_SECS: u64 = 60;
+
+/// Whether an app that exited on its own should be relaunched, given its policy.
+fn restart_wanted(policy: Option<&str>, success: bool) -> bool {
+    match policy {
+        Some("always") => true,
+        Some("on-failure") => !success,
+        _ => false,
+    }
+}
+
+/// Called when an app's process ended without a Stop: relaunches it per its restart policy.
+fn maybe_restart(app: &AppHandle, id: &str, success: bool, lived: Duration) {
+    let Some(state) = app.try_state::<HubState>() else {
+        return;
+    };
+    let Some(entry) = lock(&state.manifest).iter().find(|e| e.id == id).cloned() else {
+        return;
+    };
+    if !restart_wanted(entry.restart.as_deref(), success) {
+        return;
+    }
+    let count = {
+        let mut m = lock(restarts());
+        let c = m.entry(id.to_string()).or_insert(0);
+        if lived >= Duration::from_secs(RESTART_HEALTHY_SECS) {
+            *c = 0;
+        }
+        let max = entry.max_restarts.unwrap_or(5);
+        if max > 0 && *c >= max {
+            drop(m);
+            log_line(app, &format!("restart {id}: gave up after {max} restarts"));
+            return;
+        }
+        *c += 1;
+        *c
+    };
+    let delay = entry.restart_delay.unwrap_or(3) as u64;
+    log_line(app, &format!("restart {id}: attempt {count} in {delay}s"));
+    let epoch = lock(&state.stop_epoch).get(id).copied().unwrap_or(0);
+    let app = app.clone();
+    let id = id.to_string();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(delay));
+        let Some(state) = app.try_state::<HubState>() else {
+            return;
+        };
+        // The user stopped or relaunched it while we waited: leave it alone.
+        let stopped = lock(&state.stop_epoch).get(&id).copied().unwrap_or(0) != epoch;
+        let running = state.apps.lock().map_or(true, |a| a.contains_key(&id));
+        if stopped || running {
+            return;
+        }
+        lock(auto_launch()).insert(id.clone());
+        let _ = app.emit(
+            "control://command",
+            ControlCommand {
+                action: "launch".into(),
+                arg: Some(id),
+                ticket: None,
+            },
+        );
+    });
+}
+
+/// Polls each running app's `healthUrl` and restarts it after enough failures in a row.
+fn spawn_health_checker(app: AppHandle) {
+    std::thread::spawn(move || {
+        // Per app: when it was last checked and how many checks failed in a row.
+        let mut seen: HashMap<String, (Instant, u32)> = HashMap::new();
+        loop {
+            std::thread::sleep(Duration::from_secs(5));
+            let Some(state) = app.try_state::<HubState>() else {
+                return;
+            };
+            let entries: Vec<AppEntry> = lock(&state.manifest)
+                .iter()
+                .filter(|e| e.health_url.is_some())
+                .cloned()
+                .collect();
+            let running: HashMap<String, Duration> = match state.apps.lock() {
+                Ok(a) => a.iter().map(|(k, v)| (k.clone(), v.started.elapsed())).collect(),
+                Err(_) => continue,
+            };
+            seen.retain(|id, _| running.contains_key(id));
+            for e in entries {
+                let Some(up) = running.get(&e.id) else { continue };
+                let interval = Duration::from_secs(e.health_interval.unwrap_or(30).max(1) as u64);
+                // Give a fresh start one interval before the first check.
+                if *up < interval {
+                    continue;
+                }
+                let slot = seen.entry(e.id.clone()).or_insert((Instant::now() - interval, 0));
+                if slot.0.elapsed() < interval {
+                    continue;
+                }
+                slot.0 = Instant::now();
+                let url = e.health_url.as_deref().unwrap_or_default();
+                let ok = ureq::get(url)
+                    .timeout(Duration::from_secs(5))
+                    .call()
+                    .is_ok();
+                if ok {
+                    slot.1 = 0;
+                    continue;
+                }
+                slot.1 += 1;
+                let limit = e.health_failures.unwrap_or(3).max(1);
+                if slot.1 >= limit {
+                    log_line(&app, &format!("health {}: {} failed checks, restarting", e.id, slot.1));
+                    seen.remove(&e.id);
+                    let _ = app.emit(
+                        "control://command",
+                        ControlCommand {
+                            action: "restart".into(),
+                            arg: Some(e.id.clone()),
+                            ticket: None,
+                        },
+                    );
+                }
+            }
+        }
+    });
+}
+
 /// Launches every app marked `startAtLogin`, through the same event the control channel
 /// uses so the UI creates the terminal. Waits first for the webview to be listening.
 fn spawn_login_launches(app: AppHandle) {
@@ -1889,6 +2047,7 @@ fn launch_app(
                     stop: stop.clone(),
                     group,
                     generation,
+                    started: Instant::now(),
                 });
                 generation
             }
@@ -1908,6 +2067,9 @@ fn launch_app(
     });
 
     log_line(&app, &format!("launch {id}: {command} (cwd {cwd})"));
+    if !lock(auto_launch()).remove(&id) {
+        lock(restarts()).remove(&id);
+    }
     wake_poller(&state);
 
     // Reader thread: pump PTY bytes to the frontend until EOF/stop, then clean up.
@@ -1953,16 +2115,20 @@ fn launch_app(
         // owns a newer generation; removing/killing it here would take down the fresh
         // instance the user just started.
         let mut this_run_exited = true;
+        let mut exit_ok = false;
+        let mut lived = Duration::ZERO;
         if let Some(state) = app2.try_state::<HubState>() {
             // fail-closed until R3 per-app controllers: on a poisoned apps lock,
             // skip cleanup rather than act on possibly half-torn-down state.
             match state.apps.lock() {
                 Ok(mut apps) => {
                     if apps.get(&id2).map(|a| a.generation) == Some(generation) {
-                        if let Some(a) = apps.remove(&id2) {
+                        if let Some(mut a) = apps.remove(&id2) {
                             // Kill the whole group, not just the top: on EOF a grandchild
                             // may still be alive (and is what held the PTY open).
                             a.group.kill();
+                            exit_ok = a.child.wait().is_ok_and(|s| s.success());
+                            lived = a.started.elapsed();
                         }
                     } else {
                         // A newer run owns the slot (relaunch); this exit is stale.
@@ -1979,6 +2145,9 @@ fn launch_app(
         }
         if let Some(state) = app2.try_state::<HubState>() {
             wake_poller(&state);
+        }
+        if this_run_exited && !stop2.load(Ordering::Relaxed) {
+            maybe_restart(&app2, &id2, exit_ok, lived);
         }
     });
 
@@ -2198,17 +2367,17 @@ fn spawn_status_poller(app: AppHandle) {
                 // apps lock. Skip this reap tick and treat nothing as managed.
                 Some(state) => match state.apps.lock() {
                     Ok(mut apps) => {
-                        let dead: Vec<String> = apps
+                        let dead: Vec<(String, bool, Duration)> = apps
                             .iter_mut()
                             .filter_map(|(id, a)| match a.child.try_wait() {
-                                Ok(Some(_)) => {
+                                Ok(Some(status)) => {
                                     a.stop.store(true, Ordering::Relaxed);
-                                    Some(id.clone())
+                                    Some((id.clone(), status.success(), a.started.elapsed()))
                                 }
                                 _ => None,
                             })
                             .collect();
-                        for id in &dead {
+                        for (id, _, _) in &dead {
                             // Reap the whole group: try_wait only saw the TOP process
                             // exit; a re-parented grandchild can still be alive (this is
                             // the leak the job ownership closes). Killing by job membership
@@ -2218,7 +2387,12 @@ fn spawn_status_poller(app: AppHandle) {
                             }
                             let _ = app.emit("term://exit", id.clone());
                         }
-                        apps.keys().cloned().collect()
+                        let alive: HashSet<String> = apps.keys().cloned().collect();
+                        drop(apps);
+                        for (id, ok, lived) in dead {
+                            maybe_restart(&app, &id, ok, lived);
+                        }
+                        alive
                     }
                     Err(_) => {
                         log_line(&app, "apps lock poisoned; skipping status reap this tick");
@@ -3477,6 +3651,7 @@ pub fn run() {
             if std::env::args().any(|a| a == autostart::HIDDEN_FLAG) {
                 spawn_login_launches(handle.clone());
             }
+            spawn_health_checker(handle.clone());
             spawn_status_poller(handle);
             Ok(())
         })
@@ -4350,5 +4525,19 @@ mod mcp_process_name_tests {
             Some("app"),
             None
         ));
+    }
+}
+
+#[cfg(test)]
+mod restart_tests {
+    use super::restart_wanted;
+
+    #[test]
+    fn restart_policy() {
+        assert!(!restart_wanted(None, false));
+        assert!(!restart_wanted(Some("never"), false));
+        assert!(restart_wanted(Some("on-failure"), false));
+        assert!(!restart_wanted(Some("on-failure"), true));
+        assert!(restart_wanted(Some("always"), true));
     }
 }

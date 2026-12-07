@@ -21,6 +21,12 @@ export interface AppEntry {
   env?: Record<string, string>;
   startAtLogin?: boolean;
   startDelay?: number;
+  restart?: "never" | "on-failure" | "always";
+  restartDelay?: number;
+  maxRestarts?: number;
+  healthUrl?: string;
+  healthInterval?: number;
+  healthFailures?: number;
 }
 
 /** A sidebar lifecycle action the user can be waiting on. */
