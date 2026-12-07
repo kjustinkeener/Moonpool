@@ -489,6 +489,69 @@ scenario("mcp bootup/shutdown drive only their own copy", async () => {
   }
 });
 
+async function mcpTools(copy, calls) {
+  const m = mcpClient(copy);
+  try {
+    await m.request("initialize", { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "e2e", version: "0" } });
+    return await calls(m.tool);
+  } finally {
+    await m.close();
+  }
+}
+
+scenario("supervision: restart policy, health check, schedule, history and editor over MCP", async () => {
+  if (!(await pingUp(B))) hubB = await startHub(B);
+  const file = path.join(B.appDir, "moonpool-config", "apps.json");
+  const good = fs.readFileSync(file, "utf8");
+  const exit3 = plat.isWindows ? "powershell -NoLogo -NoProfile -Command exit 3" : "sh -c 'exit 3'";
+  const stay = plat.isWindows ? "powershell -NoLogo -NoProfile -NoExit -Command Get-Date" : "sh";
+  const cli = (id, extra) => ({ id, name: id, type: "cli", cwd: "{MP_HOME}", ...extra });
+  const manifest = {
+    groups: [
+      {
+        name: "e2e",
+        apps: [
+          cli("e2e-crash", { command: exit3, restart: "on-failure", restartDelay: 1, maxRestarts: 2 }),
+          cli("e2e-health", { command: stay, healthUrl: "http://127.0.0.1:1/", healthInterval: 5, healthFailures: 1 }),
+          cli("e2e-sched", { command: stay, runEvery: 1 }),
+        ],
+      },
+    ],
+  };
+  const history = (t, id) => t("moonpool_app_history", { app_id: id }).then((r) => r.text);
+  try {
+    fs.writeFileSync(file, JSON.stringify(manifest, null, 2));
+    await waitFrontend(B);
+    await mcpTools(B, async (t) => {
+      // Crashing app: restarted twice, then given up, all visible through the tools.
+      await t("moonpool_start_app", { app_id: "e2e-crash" });
+      await waitFor("e2e-crash to give up", async () => (await history(t, "e2e-crash")).includes("gave-up"), 60000, 1000);
+      const h = await history(t, "e2e-crash");
+      assert(/restart\s+restart 1/.test(h) && /restart\s+restart 2/.test(h), `crash history:\n${h}`);
+      const list = (await t("moonpool_list_apps")).text;
+      const line = list.split("\n").find((l) => l.startsWith("e2e-crash"));
+      assert(line && line.includes("restart on-failure, 2 restarts") && line.includes("GAVE UP"), `list line: ${line}`);
+
+      // Failing health check restarts the app.
+      await t("moonpool_start_app", { app_id: "e2e-health" });
+      await waitFor("health failure in history", async () => (await history(t, "e2e-health")).includes("health"), 60000, 1000);
+      const hl = (await t("moonpool_list_apps")).text.split("\n").find((l) => l.startsWith("e2e-health"));
+      assert(hl && hl.includes("health:") && !hl.includes("no failures"), `health line: ${hl}`);
+
+      // Scheduled app starts on its own (runEvery 1 minute, 20s scheduler tick).
+      await waitFor("scheduled start", async () => (await history(t, "e2e-sched")).includes("start"), 120000, 2000);
+
+      // Editor window opens and can be captured.
+      const opened = await t("moonpool_edit_app", { app_id: "e2e-crash" });
+      assert(!opened.isError, `edit_app: ${opened.text}`);
+      await waitFor("editor window open", async () => JSON.parse((await t("moonpool_window_state", { window: "editor" })).text).open === true, 20000, 500);
+    });
+  } finally {
+    fs.writeFileSync(file, good);
+    await call(B.endpoint, "reload", [], 50000);
+  }
+});
+
 scenario("quit via the channel ends the hub", async () => {
   await quitHub(A, hubPids(A)[0]);
   hubA = null;
