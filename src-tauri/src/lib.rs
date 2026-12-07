@@ -30,6 +30,7 @@ use tauri_plugin_opener::OpenerExt;
 
 // Agent control surface: a named pipe on Windows, a Unix socket on Linux/macOS. Only the
 // `screenshot` verb (hwnd capture via the `windows` crate) is Windows-only.
+mod autostart;
 mod control;
 mod dashboards;
 mod manifest;
@@ -174,6 +175,9 @@ struct Settings {
     /// Keep the hub (and its detached windows) above other windows.
     #[serde(default, rename = "alwaysOnTop")]
     always_on_top: bool,
+    /// Start Moonpool, hidden in the tray, when the user logs in.
+    #[serde(default, rename = "launchAtLogin")]
+    launch_at_login: bool,
     /// Show the tray icon. Locked together with `show_in_taskbar` in the UI so
     /// the two can never both go off (that would leave no way back in).
     #[serde(default = "default_true", rename = "showInTray")]
@@ -243,6 +247,7 @@ impl Default for Settings {
             check_on_startup: true,
             transparency: default_transparency(),
             always_on_top: false,
+            launch_at_login: false,
             show_in_tray: true,
             show_in_taskbar: true,
             show_statusbar: true,
@@ -1274,6 +1279,16 @@ fn set_check_on_startup(
     state: State<HubState>,
 ) -> Result<(), String> {
     update_settings(&app, &state, |settings| settings.check_on_startup = enabled).map(|_| ())
+}
+
+#[tauri::command]
+fn set_launch_at_login(
+    enabled: bool,
+    app: AppHandle,
+    state: State<HubState>,
+) -> Result<(), String> {
+    autostart::sync(enabled)?;
+    update_settings(&app, &state, |settings| settings.launch_at_login = enabled).map(|_| ())
 }
 
 /// Every window this app opens. Always-on-top is applied to all of them so the
@@ -2349,6 +2364,10 @@ pub(crate) fn dispatch_control(app: &AppHandle, argv: &[String]) {
     // are positional (action + app id) exactly as before.
     let (positional, ticket) = split_ticket(argv);
 
+    // A login entry firing while the hub already runs must not surface the window.
+    if positional.first().is_some_and(|a| *a == autostart::HIDDEN_FLAG) {
+        return;
+    }
     let action = match positional.first() {
         Some(a) => a.to_lowercase(),
         None => {
@@ -3353,6 +3372,7 @@ pub fn run() {
             let always_on_top = settings.always_on_top;
             let show_in_tray = settings.show_in_tray;
             let show_in_taskbar = settings.show_in_taskbar;
+            let launch_at_login = settings.launch_at_login;
             let locale = settings.locale_resolved.clone();
             *lock(&handle.state::<HubState>().settings) = settings;
             *lock(&handle.state::<HubState>().settings_error) = settings_error;
@@ -3397,6 +3417,19 @@ pub fn run() {
                             *lock(&s.last_good_size) = Some((sz.width, sz.height));
                         }
                     }
+                }
+            }
+            // Re-register the login entry so a moved or updated exe keeps working.
+            if launch_at_login {
+                if let Err(e) = autostart::sync(true) {
+                    log_line(&handle, &format!("launch at login: {e}"));
+                }
+            }
+            // Started by the login entry: stay in the tray. Only when a tray icon exists,
+            // or a hidden window would have no way back.
+            if show_in_tray && std::env::args().any(|a| a == autostart::HIDDEN_FLAG) {
+                if let Some(win) = handle.get_webview_window("main") {
+                    let _ = win.hide();
                 }
             }
             control::spawn(handle.clone());
@@ -3549,6 +3582,7 @@ pub fn run() {
             set_close_to_tray,
             set_minimize_to_tray,
             set_check_on_startup,
+            set_launch_at_login,
             set_always_on_top,
             set_show_in_tray,
             set_show_in_taskbar,

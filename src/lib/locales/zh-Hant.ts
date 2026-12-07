@@ -102,6 +102,9 @@ export const zhHant: PartialDict = {
   "settings.transparencyHint": "讓視窗背景呈半透明。0% 為不透明。",
   "settings.checkOnStartup": "啟動時檢查更新",
   "settings.checkOnStartupHint": "啟動時靜默向 GitHub 查詢是否有新版本，若有則顯示提示列。",
+  "settings.launchAtLogin": "登入時啟動 Moonpool",
+  "settings.launchAtLoginHint":
+    "登入時在系統匣中隱藏啟動 Moonpool。需要顯示系統匣圖示。",
   "settings.debugLogging": "將除錯資訊寫入檔案",
   "settings.debugLoggingHint": "將資訊清單載入、啟動與錯誤記錄到 {file}。",
   "settings.openLog": "開啟記錄檔",

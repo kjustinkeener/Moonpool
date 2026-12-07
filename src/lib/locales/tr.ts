@@ -106,6 +106,9 @@ export const tr: PartialDict = {
   "settings.checkOnStartup": "Başlangıçta güncellemeleri denetle",
   "settings.checkOnStartupHint":
     "Açılışta GitHub'da sessizce yeni bir sürüm olup olmadığına bakar ve varsa bir bildirim şeridi gösterir.",
+  "settings.launchAtLogin": "Oturum açıldığında Moonpool'u başlat",
+  "settings.launchAtLoginHint":
+    "Oturum açıldığında Moonpool'u tepsiye gizli olarak başlatır. Tepsi simgesinin gösterilmesi gerekir.",
   "settings.debugLogging": "Hata ayıklama bilgilerini bir dosyaya kaydet",
   "settings.debugLoggingHint":
     "Manifest yüklemelerini, başlatmaları ve hataları {file} dosyasına kaydeder.",

@@ -105,6 +105,9 @@ export const it: PartialDict = {
   "settings.checkOnStartup": "Controlla aggiornamenti all'avvio",
   "settings.checkOnStartupHint":
     "All'avvio controlla in background se su GitHub è presente una versione più recente e, in tal caso, mostra un avviso.",
+  "settings.launchAtLogin": "Avvia Moonpool all'accesso",
+  "settings.launchAtLoginHint":
+    "Avvia Moonpool nascosto nell'area di notifica all'accesso. Richiede che l'icona nell'area di notifica sia visibile.",
   "settings.debugLogging": "Registra le informazioni di debug su file",
   "settings.debugLoggingHint":
     "Registra i caricamenti del manifest, gli avvii e gli errori in {file}.",

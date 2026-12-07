@@ -106,6 +106,9 @@ export const nl: PartialDict = {
   "settings.checkOnStartup": "Bij het opstarten controleren op updates",
   "settings.checkOnStartupHint":
     "Kijkt bij het starten stilletjes op GitHub of er een nieuwere versie is en toont dan een melding.",
+  "settings.launchAtLogin": "Moonpool starten bij aanmelden",
+  "settings.launchAtLoginHint":
+    "Start Moonpool verborgen in het systeemvak bij het aanmelden. Het systeemvakpictogram moet zichtbaar zijn.",
   "settings.debugLogging": "Debug-informatie naar een bestand loggen",
   "settings.debugLoggingHint":
     "Legt het laden van manifesten, starts en fouten vast in {file}.",

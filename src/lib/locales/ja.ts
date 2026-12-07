@@ -103,6 +103,9 @@ export const ja: PartialDict = {
   "settings.checkOnStartup": "起動時に更新を確認",
   "settings.checkOnStartupHint":
     "起動時に GitHub を静かに確認し、新しいバージョンがあればバナーを表示します。",
+  "settings.launchAtLogin": "ログイン時に Moonpool を起動",
+  "settings.launchAtLoginHint":
+    "ログイン時に Moonpool をトレイに隠した状態で起動します。トレイアイコンを表示している必要があります。",
   "settings.debugLogging": "デバッグ情報をファイルに記録",
   "settings.debugLoggingHint": "マニフェストの読み込み、起動、エラーを {file} に記録します。",
   "settings.openLog": "ログを開く",

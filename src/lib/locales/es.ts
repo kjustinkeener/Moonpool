@@ -105,6 +105,9 @@ export const es: PartialDict = {
   "settings.checkOnStartup": "Buscar actualizaciones al iniciar",
   "settings.checkOnStartupHint":
     "Al arrancar, consulta GitHub en segundo plano y muestra un aviso si hay una versión más reciente.",
+  "settings.launchAtLogin": "Iniciar Moonpool al iniciar sesión",
+  "settings.launchAtLoginHint":
+    "Inicia Moonpool oculto en la bandeja al iniciar sesión. Requiere que el icono de la bandeja esté visible.",
   "settings.debugLogging": "Registrar información de depuración en un archivo",
   "settings.debugLoggingHint":
     "Registra las cargas del manifiesto, los inicios y los errores en {file}.",

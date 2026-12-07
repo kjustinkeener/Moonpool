@@ -147,6 +147,9 @@ export const en = {
   "settings.checkOnStartup": "Check for updates on startup",
   "settings.checkOnStartupHint":
     "On launch, quietly checks GitHub for a newer version and shows a banner if one is found.",
+  "settings.launchAtLogin": "Start Moonpool when I log in",
+  "settings.launchAtLoginHint":
+    "Starts Moonpool hidden in the tray at login. Needs the tray icon to be shown.",
   "settings.debugLogging": "Log debug info to a file",
   "settings.debugLoggingHint": "Records manifest loads, launches, and errors to {file}.",
   "settings.openLog": "Reveal log file",

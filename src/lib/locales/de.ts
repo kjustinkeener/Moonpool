@@ -106,6 +106,9 @@ export const de: PartialDict = {
   "settings.checkOnStartup": "Beim Start nach Updates suchen",
   "settings.checkOnStartupHint":
     "Fragt beim Start unauffällig bei GitHub nach einer neueren Version und zeigt bei Erfolg einen Hinweis.",
+  "settings.launchAtLogin": "Moonpool beim Anmelden starten",
+  "settings.launchAtLoginHint":
+    "Startet Moonpool beim Anmelden verborgen im Infobereich. Das Tray-Symbol muss sichtbar sein.",
   "settings.debugLogging": "Debug-Infos in eine Datei schreiben",
   "settings.debugLoggingHint":
     "Protokolliert Manifest-Ladevorgänge, Starts und Fehler in {file}.",

@@ -106,6 +106,9 @@ export const ru: PartialDict = {
   "settings.checkOnStartup": "Проверять обновления при запуске",
   "settings.checkOnStartupHint":
     "При запуске незаметно проверяет на GitHub наличие новой версии и показывает уведомление, если она найдена.",
+  "settings.launchAtLogin": "Запускать Moonpool при входе в систему",
+  "settings.launchAtLoginHint":
+    "Запускает Moonpool скрытым в трее при входе в систему. Значок в трее должен быть включён.",
   "settings.debugLogging": "Записывать отладочные данные в файл",
   "settings.debugLoggingHint":
     "Записывает загрузку манифестов, запуски и ошибки в {file}.",

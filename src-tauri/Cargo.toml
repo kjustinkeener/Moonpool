@@ -51,6 +51,8 @@ tokio = { version = "1", features = ["net", "io-util", "rt-multi-thread", "macro
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
+# Login entry (HKCU Run key) for autostart.rs.
+winreg = "0.55"
 # Job Objects for reliable whole-tree process ownership: a launched app's deep
 # subtree (cmd -> npm/uv -> node/python -> model server/docker/workers) is assigned
 # to a job at spawn, so Stop kills every descendant by membership - immune to the

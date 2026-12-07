@@ -6,6 +6,7 @@
     setCloseToTray,
     setMinimizeToTray,
     setCheckOnStartup,
+    setLaunchAtLogin,
     setTransparency,
     setAlwaysOnTop,
     setShowInTray,
@@ -38,6 +39,7 @@
     closeToTray: boolean;
     minimizeToTray: boolean;
     checkOnStartup: boolean;
+    launchAtLogin: boolean;
     transparency: number;
     alwaysOnTop: boolean;
     showInTray: boolean;
@@ -51,6 +53,7 @@
     closeToTray: false,
     minimizeToTray: true,
     checkOnStartup: true,
+    launchAtLogin: false,
     transparency: 0,
     alwaysOnTop: false,
     showInTray: true,
@@ -67,6 +70,7 @@
   let closeToTray = $state(DEFAULTS.closeToTray);
   let minimizeToTray = $state(DEFAULTS.minimizeToTray);
   let checkOnStartup = $state(DEFAULTS.checkOnStartup);
+  let launchAtLogin = $state(DEFAULTS.launchAtLogin);
   let transparency = $state(DEFAULTS.transparency);
   let alwaysOnTop = $state(DEFAULTS.alwaysOnTop);
   let showInTray = $state(DEFAULTS.showInTray);
@@ -177,6 +181,7 @@
       closeToTray = s.closeToTray;
       minimizeToTray = s.minimizeToTray;
       checkOnStartup = s.checkOnStartup;
+      launchAtLogin = !!s.launchAtLogin;
       transparency = s.transparency ?? 0;
       alwaysOnTop = !!s.alwaysOnTop;
       showInTray = s.showInTray ?? true;
@@ -265,6 +270,12 @@
     (v) => (checkOnStartup = v),
     setCheckOnStartup,
     DEFAULTS.checkOnStartup,
+  );
+  const launchAtLoginCtl = boolSetting(
+    () => launchAtLogin,
+    (v) => (launchAtLogin = v),
+    setLaunchAtLogin,
+    DEFAULTS.launchAtLogin,
   );
   const alwaysOnTopCtl = boolSetting(
     () => alwaysOnTop,
@@ -477,6 +488,16 @@
       oncontextmenu={checkOnStartupCtl.reset}
     />
     <span>{t("settings.checkOnStartup")}</span>
+  </label>
+
+  <label class="row" title={t("settings.launchAtLoginHint") + " " + t("settings.resetTip")}>
+    <input
+      type="checkbox"
+      checked={launchAtLogin}
+      onchange={launchAtLoginCtl.toggle}
+      oncontextmenu={launchAtLoginCtl.reset}
+    />
+    <span>{t("settings.launchAtLogin")}</span>
   </label>
   </div>
 

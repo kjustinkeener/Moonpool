@@ -103,6 +103,9 @@ export const ko: PartialDict = {
   "settings.checkOnStartup": "시작할 때 업데이트 확인",
   "settings.checkOnStartupHint":
     "실행할 때 GitHub에서 새 버전이 있는지 조용히 확인하고, 있으면 배너를 표시합니다.",
+  "settings.launchAtLogin": "로그인 시 Moonpool 시작",
+  "settings.launchAtLoginHint":
+    "로그인 시 Moonpool을 트레이에 숨긴 채로 시작합니다. 트레이 아이콘이 표시되어 있어야 합니다.",
   "settings.debugLogging": "디버그 정보를 파일에 기록",
   "settings.debugLoggingHint": "매니페스트 로드, 실행, 오류를 {file}에 기록합니다.",
   "settings.openLog": "로그 열기",

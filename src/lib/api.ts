@@ -33,6 +33,7 @@ export interface Settings {
   closeToTray: boolean;
   minimizeToTray: boolean;
   checkOnStartup: boolean;
+  launchAtLogin: boolean;
   transparency: number;
   alwaysOnTop: boolean;
   showInTray: boolean;
@@ -57,6 +58,8 @@ export const setMinimizeToTray = (enabled: boolean) =>
   invoke<void>("set_minimize_to_tray", { enabled });
 export const setCheckOnStartup = (enabled: boolean) =>
   invoke<void>("set_check_on_startup", { enabled });
+export const setLaunchAtLogin = (enabled: boolean) =>
+  invoke<void>("set_launch_at_login", { enabled });
 export const setTransparency = (value: number) =>
   invoke<void>("set_transparency", { value });
 export const setUiScale = (scale: number) =>

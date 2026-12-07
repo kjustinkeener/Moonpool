@@ -102,6 +102,9 @@ export const zhHans: PartialDict = {
   "settings.transparencyHint": "让窗口背景半透明。0% 为不透明。",
   "settings.checkOnStartup": "启动时检查更新",
   "settings.checkOnStartupHint": "启动时静默查询 GitHub，若有新版本则显示提示条。",
+  "settings.launchAtLogin": "登录时启动 Moonpool",
+  "settings.launchAtLoginHint":
+    "登录时在托盘中隐藏启动 Moonpool。需要显示托盘图标。",
   "settings.debugLogging": "把调试信息写入文件",
   "settings.debugLoggingHint": "把清单加载、启动和错误记录到 {file}。",
   "settings.openLog": "打开日志",
