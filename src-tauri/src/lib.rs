@@ -1805,6 +1805,36 @@ fn record_history(id: &str, kind: &'static str, detail: impl Into<String>) {
     }
 }
 
+/// An app's run history as plain text for the control channel, oldest first.
+pub(crate) fn history_text(id: &str) -> String {
+    let events = get_app_history(id.to_string());
+    if events.is_empty() {
+        return format!("(no history for '{id}' this session)");
+    }
+    events
+        .iter()
+        .map(|e| {
+            let secs = (e.at / 1000) as i64;
+            let when = chrono::DateTime::from_timestamp(secs, 0)
+                .map(|t| t.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M:%S").to_string())
+                .unwrap_or_default();
+            format!("{when}  {:<8} {}", e.kind, e.detail)
+        })
+        .collect::<Vec<_>>()
+        .join("
+")
+}
+
+/// Supervision state for `list`: consecutive automatic restarts, whether Moonpool gave up
+/// restarting, and the last health-check failure note (if any).
+pub(crate) fn supervision_of(id: &str) -> serde_json::Value {
+    let restarts = lock(restarts()).get(id).copied().unwrap_or(0);
+    let hist = get_app_history(id.to_string());
+    let gave_up = hist.last().is_some_and(|e| e.kind == "gave-up");
+    let health = hist.iter().rev().find(|e| e.kind == "health").map(|e| e.detail.clone());
+    serde_json::json!({ "restarts": restarts, "gaveUp": gave_up, "lastHealth": health })
+}
+
 #[tauri::command]
 fn get_app_history(id: String) -> Vec<HistoryEvent> {
     lock(HISTORY.get_or_init(Default::default))

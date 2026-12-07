@@ -97,6 +97,7 @@ const NON_HUB_TOKENS: &[&str] = &[
     "open-window",
     "screenshot",
     "window-state",
+    "history",
     "stop-mcp",
     "reset-mcp-seen",
     "argv",
@@ -605,6 +606,33 @@ fn format_apps(snapshot: &Value) -> String {
     }
 }
 
+/// Restart policy, restart count, gave-up and health state for one `list` line, or None when
+/// the app uses none of that.
+fn supervision_note(snapshot: &Value, id: &str, app: &Value) -> Option<String> {
+    let sup = snapshot.get("supervision").and_then(|m| m.get(id));
+    let mut parts: Vec<String> = Vec::new();
+    if let Some(policy) = app.get("restart").and_then(Value::as_str).filter(|p| *p != "never") {
+        let n = sup.and_then(|s| s.get("restarts")).and_then(Value::as_u64).unwrap_or(0);
+        parts.push(format!("restart {policy}, {n} restarts"));
+        if sup.and_then(|s| s.get("gaveUp")).and_then(Value::as_bool) == Some(true) {
+            parts.push("GAVE UP".into());
+        }
+    }
+    if app.get("healthUrl").and_then(Value::as_str).is_some() {
+        match sup.and_then(|s| s.get("lastHealth")).and_then(Value::as_str) {
+            Some(h) => parts.push(format!("health: {h}")),
+            None => parts.push("health: no failures".into()),
+        }
+    }
+    if app.get("startAtLogin").and_then(Value::as_bool) == Some(true) {
+        parts.push("starts at login".into());
+    }
+    if app.get("runEvery").is_some() || app.get("runAt").is_some() {
+        parts.push("scheduled".into());
+    }
+    (!parts.is_empty()).then(|| parts.join("; "))
+}
+
 const NO_APPS: &str = "No apps registered in apps.json.";
 
 fn format_app_lines(snapshot: &Value) -> String {
@@ -661,6 +689,11 @@ fn format_app_lines(snapshot: &Value) -> String {
                 ""
             },
         ));
+        if let Some(note) = supervision_note(snapshot, id, a) {
+            out.pop();
+            out.push_str(&format!("  [{note}]
+"));
+        }
     }
     if not_ready {
         out.push_str("\n(Moonpool has only just started and has not reported app status yet; ask again in a couple of seconds.)");
@@ -936,6 +969,21 @@ fn tool_list() -> Value {
             })
         },
         {
+            "name": "moonpool_app_history",
+            "description": "An app's run history this session, oldest first: start, stop, exit (with exit code), restart (automatic, per its `restart` policy), gave-up (restart limit reached) and health (health-check failures). Use it to see why an app keeps restarting or when it last ran. In memory only: cleared when Moonpool quits.",
+            "inputSchema": app_id_schema("show the history of")
+        },
+        {
+            "name": "moonpool_edit_app",
+            "description": "Open an app's edit window in Moonpool (the tabbed editor), so it can be checked with moonpool_screenshot using window \"editor\". Omit app_id to open it empty for a new app. To change an app's settings, edit apps.json with moonpool_read_config / moonpool_write_config instead.",
+            "inputSchema": json!({
+                "type": "object",
+                "properties": {
+                    "app_id": { "type": "string", "description": "The app's `id` from apps.json. Omit to open the editor for a new app." }
+                }
+            })
+        },
+        {
             "name": "moonpool_reload_config",
             "description": "Re-read apps.json. Call this after editing the manifest so Moonpool picks up added or changed apps. If the file does not parse or validate, this fails with the error and Moonpool keeps the last list that loaded (moonpool_list_apps flags it) until a reload succeeds.",
             "inputSchema": no_args_schema()
@@ -1025,7 +1073,7 @@ When a task involves starting, stopping, restarting, or checking one of the user
 or dev servers, drive it through these tools instead of reconstructing its command line - \
 Moonpool already knows how to run it, and running it any other way risks a second copy on the \
 same port. The usual loop: moonpool_list_apps to find the id, moonpool_restart_app after a \
-code change, then moonpool_app_output to read what it printed.";
+code change, then moonpool_app_output to read what it printed. Apps can also start at login (`startAtLogin`, `startDelay`), restart themselves (`restart` never|on-failure|always, `restartDelay`, `maxRestarts`), be health-checked (`healthUrl`, `healthInterval`, `healthFailures`), run on a schedule (`runEvery` minutes, `runAt` \"HH:MM, ...\") and send notifications (`notify`); set these through moonpool_write_config. moonpool_list_apps shows restart count and health state, and moonpool_app_history says why.";
 
 /// The MCP `serverInfo`. The installed copy keeps the plain `moonpool` name; a portable copy
 /// names its folder, so an AI host with two Moonpools registered can tell them apart. Tool names
@@ -1113,6 +1161,16 @@ fn call_tool(name: &str, args: &Value) -> Result<String, String> {
         "moonpool_stop_app" => control("stop", &[&id()?]).map(|_| "stopped".into()),
         "moonpool_restart_app" => control("restart", &[&id()?]).map(|_| "restarted".into()),
         "moonpool_stop_mcp_server" => control("stop-mcp", &[&id()?]).map(|_| "stopped".into()),
+        "moonpool_app_history" => control("history", &[&id()?]),
+        "moonpool_edit_app" => {
+            let app_id = args.get("app_id").and_then(Value::as_str).unwrap_or("");
+            if app_id.is_empty() {
+                control("open-window", &["editor"])
+            } else {
+                control("open-window", &["editor", app_id])
+            }
+            .map(|_| "editor opened".into())
+        }
         "moonpool_app_output" => {
             let tail = args
                 .get("tail_lines")
@@ -1847,5 +1905,28 @@ mod channel_tests {
         assert_eq!(ping_at(&endpoint), PipeState::Down);
         #[cfg(unix)]
         let _ = std::fs::remove_file(&endpoint);
+    }
+}
+
+#[cfg(test)]
+mod supervision_tests {
+    use super::*;
+
+    #[test]
+    fn list_line_shows_supervision_state() {
+        let snap = json!({
+            "apps": [
+                { "id": "a", "name": "A", "restart": "on-failure", "healthUrl": "http://x", "startAtLogin": true },
+                { "id": "b", "name": "B" }
+            ],
+            "statuses": [{ "id": "a", "running": false }, { "id": "b", "running": true }],
+            "supervision": { "a": { "restarts": 3, "gaveUp": true, "lastHealth": "2 failed checks in a row" } }
+        });
+        let text = format_app_lines(&snap);
+        let a = text.lines().find(|l| l.starts_with("a ")).unwrap();
+        assert!(a.contains("restart on-failure, 3 restarts"), "{a}");
+        assert!(a.contains("GAVE UP") && a.contains("2 failed checks") && a.contains("starts at login"), "{a}");
+        let b = text.lines().find(|l| l.starts_with("b ")).unwrap();
+        assert!(!b.contains('['.to_string().repeat(2).as_str()) && !b.contains("restart"), "{b}");
     }
 }

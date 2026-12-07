@@ -100,6 +100,7 @@ pub(crate) const CONTROL_VERBS: &[&str] = &[
     "screenshot",
     "stop-mcp",
     "window-state",
+    "history",
     "reset-mcp-seen",
     "read-config",
     "write-config",
@@ -430,6 +431,10 @@ async fn dispatch(app: &AppHandle, req: Request) -> Value {
             json!({ "ok": true, "result": Value::Null })
         }
         "list" => list_verb(app),
+        "history" => match arg.as_deref() {
+            Some(id) if !id.is_empty() => json!({ "ok": true, "result": crate::history_text(id) }),
+            _ => json!({ "ok": false, "error": "history needs an app id" }),
+        },
         "show" => {
             show_main(app);
             json!({ "ok": true, "result": Value::Null })
@@ -521,6 +526,15 @@ fn list_verb(app: &AppHandle) -> Value {
     let apps = serde_json::to_value(&*lock(&state.manifest)).unwrap_or(Value::Null);
     let statuses = serde_json::to_value(&*lock(&state.last_statuses)).unwrap_or(Value::Null);
     let mut snap = list_snapshot(apps, statuses);
+    let ids: Vec<String> = lock(&state.manifest).iter().map(|e| e.id.clone()).collect();
+    snap["supervision"] = Value::Object(
+        ids.into_iter()
+            .map(|id| {
+                let v = crate::supervision_of(&id);
+                (id, v)
+            })
+            .collect(),
+    );
     let status = crate::manifest_status_of(&state);
     flag_manifest_error(&mut snap, status.error.as_deref(), status.loaded);
     json!({ "ok": true, "result": snap.to_string() })
