@@ -120,6 +120,8 @@ export const pl: PartialDict = {
   "settings.copyCliOutputPath": "Kopiuj ścieżkę folderu dzienników CLI",
   "settings.logRetentionMb": "Przechowywanie dzienników na aplikację",
   "settings.logRetentionMbHint": "Limit w MB łącznego rozmiaru dzienników CLI każdej aplikacji w cli-output/ z poprzednich sesji. Ten limit nigdy nie obcina ani nie usuwa dziennika bieżącej sesji.",
+  "settings.terminalScrollback": "Linie przewijania terminala",
+  "settings.terminalScrollbackHint": "Liczba linii historii na kartę (1000-100000). Dotyczy kart otwartych później.",
   "settings.showInTray": "Pokaż w zasobniku",
   "settings.showInTrayHint": "Utrzymuje widoczną ikonę Moonpool w zasobniku systemowym.",
   "settings.showInTaskbar": "Pokaż na pasku zadań",

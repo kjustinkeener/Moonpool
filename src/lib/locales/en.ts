@@ -162,6 +162,8 @@ export const en = {
   "settings.logRetentionMb": "Log retention per app",
   "settings.logRetentionMbHint":
     "Cap, in MB, on each app's combined CLI log size under cli-output/ from past sessions. The current session's log is never truncated or discarded by this cap.",
+  "settings.terminalScrollback": "Terminal scrollback lines",
+  "settings.terminalScrollbackHint": "Lines of history each terminal tab keeps (1,000-100,000). Applies to tabs opened afterwards.",
   "settings.showInTray": "Show in tray",
   "settings.showInTrayHint": "Keep the Moonpool tray icon visible.",
   "settings.showInTaskbar": "Show in taskbar",

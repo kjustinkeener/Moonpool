@@ -3,7 +3,7 @@
   import { Terminal } from "@xterm/xterm";
   import { FitAddon } from "@xterm/addon-fit";
   import "@xterm/xterm/css/xterm.css";
-  import { launchApp, termInput, termResize, onTermOutput, onTermExit, runLogBytes } from "./api";
+  import { getSettings, launchApp, termInput, termResize, onTermOutput, onTermExit, runLogBytes } from "./api";
   import { onThemeChange } from "./theme";
   import { scrollFade } from "./scrollfade";
   import { xtermColors } from "./ansi";
@@ -133,11 +133,14 @@
   }
 
   onMount(async () => {
+    const scrollback = await getSettings()
+      .then((s) => s.terminalScrollback || 10000)
+      .catch(() => 10000);
     term = new Terminal({
       fontFamily: "Cascadia Code, Consolas, ui-monospace, monospace",
       fontSize: 13,
       cursorBlink: true,
-      scrollback: 10000,
+      scrollback,
       allowTransparency: true,
       theme: termTheme(),
     });

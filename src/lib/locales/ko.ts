@@ -116,6 +116,8 @@ export const ko: PartialDict = {
   "settings.copyCliOutputPath": "CLI 로그 폴더 경로 복사",
   "settings.logRetentionMb": "앱별 로그 보관 용량",
   "settings.logRetentionMbHint": "이전 세션에서 쌓인 각 앱의 cli-output/ 아래 CLI 로그 전체 크기의 상한(MB)입니다. 현재 세션의 로그는 이 상한으로 잘리거나 삭제되지 않습니다.",
+  "settings.terminalScrollback": "터미널 스크롤백 줄 수",
+  "settings.terminalScrollbackHint": "터미널 탭마다 보관하는 기록 줄 수(1,000~100,000). 이후에 여는 탭부터 적용됩니다.",
   "settings.showInTray": "트레이에 표시",
   "settings.showInTrayHint": "Moonpool 트레이 아이콘을 계속 표시합니다.",
   "settings.showInTaskbar": "작업 표시줄에 표시",

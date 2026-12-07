@@ -119,6 +119,8 @@ export const ptBR: PartialDict = {
   "settings.copyCliOutputPath": "Copiar o caminho da pasta de logs CLI",
   "settings.logRetentionMb": "Retenção de logs por app",
   "settings.logRetentionMbHint": "Limite, em MB, do tamanho total dos logs CLI de cada app em cli-output/ de sessões passadas. O log da sessão atual nunca é truncado nem descartado por esse limite.",
+  "settings.terminalScrollback": "Linhas de rolagem do terminal",
+  "settings.terminalScrollbackHint": "Linhas de histórico por aba (1.000-100.000). Vale para abas abertas depois.",
   "settings.showInTray": "Mostrar na bandeja",
   "settings.showInTrayHint": "Mantém o ícone do Moonpool visível na bandeja.",
   "settings.showInTaskbar": "Mostrar na barra de tarefas",

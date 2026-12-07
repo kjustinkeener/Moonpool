@@ -120,6 +120,8 @@ export const de: PartialDict = {
   "settings.copyCliOutputPath": "Pfad des CLI-Protokollordners kopieren",
   "settings.logRetentionMb": "Protokollaufbewahrung pro App",
   "settings.logRetentionMbHint": "Obergrenze in MB für die gesamte CLI-Protokollgröße jeder App unter cli-output/ aus früheren Sitzungen. Das Protokoll der aktuellen Sitzung wird von dieser Grenze nie gekürzt oder verworfen.",
+  "settings.terminalScrollback": "Terminal-Scrollback (Zeilen)",
+  "settings.terminalScrollbackHint": "Zeilen Verlauf pro Terminal-Tab (1.000-100.000). Gilt für danach geöffnete Tabs.",
   "settings.showInTray": "Im Infobereich anzeigen",
   "settings.showInTrayHint": "Das Moonpool-Symbol im Infobereich sichtbar lassen.",
   "settings.showInTaskbar": "In der Taskleiste anzeigen",

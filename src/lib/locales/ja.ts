@@ -116,6 +116,8 @@ export const ja: PartialDict = {
   "settings.copyCliOutputPath": "CLI ログフォルダーのパスをコピー",
   "settings.logRetentionMb": "アプリごとのログ保持サイズ",
   "settings.logRetentionMbHint": "過去のセッションについて、各アプリの cli-output/ 内の CLI ログ合計サイズの上限 (MB) です。現在のセッションのログは、この上限で切り詰められたり破棄されたりすることはありません。",
+  "settings.terminalScrollback": "ターミナルのスクロールバック行数",
+  "settings.terminalScrollbackHint": "各ターミナルタブが保持する履歴行数(1,000〜100,000)。以降に開くタブに適用されます。",
   "settings.showInTray": "トレイに表示",
   "settings.showInTrayHint": "Moonpool のトレイアイコンを表示したままにします。",
   "settings.showInTaskbar": "タスクバーに表示",

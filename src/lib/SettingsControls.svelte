@@ -14,6 +14,7 @@
     setShowStatusbar,
     setShowMcpProcesses,
     setLogRetentionMb,
+    setTerminalScrollback,
     setCliLogging,
     revealLog,
     manifestDir,
@@ -49,6 +50,7 @@
     debugLogging: boolean;
     cliLogging: boolean;
     logRetentionMb: number;
+    terminalScrollback: number;
   } = {
     closeToTray: false,
     minimizeToTray: true,
@@ -63,6 +65,7 @@
     debugLogging: false,
     cliLogging: false,
     logRetentionMb: 10,
+    terminalScrollback: 10000,
   };
 
   let debugLogging = $state(DEFAULTS.debugLogging);
@@ -78,6 +81,7 @@
   let showStatusbar = $state(DEFAULTS.showStatusbar);
   let showMcpProcesses = $state(DEFAULTS.showMcpProcesses);
   let logRetentionMb = $state(DEFAULTS.logRetentionMb);
+  let terminalScrollback = $state(DEFAULTS.terminalScrollback);
   let saveError = $state("");
   let dir = $state("");
   let cliDir = $state("");
@@ -135,6 +139,22 @@
       400,
     );
   }
+  let scrollbackSaveTimer: ReturnType<typeof setTimeout>;
+  function onScrollbackInput(e: Event) {
+    terminalScrollback = Math.min(
+      100000,
+      Math.max(1000, Number((e.target as HTMLInputElement).value) || 1000),
+    );
+    clearTimeout(scrollbackSaveTimer);
+    scrollbackSaveTimer = setTimeout(
+      () => setTerminalScrollback(terminalScrollback).catch(() => {}),
+      400,
+    );
+  }
+  function resetScrollback() {
+    terminalScrollback = DEFAULTS.terminalScrollback;
+    setTerminalScrollback(terminalScrollback).catch(() => {});
+  }
   function resetLogRetention() {
     logRetentionMb = DEFAULTS.logRetentionMb;
     setLogRetentionMb(logRetentionMb).catch(() => {});
@@ -189,6 +209,7 @@
       showStatusbar = s.showStatusbar ?? true;
       showMcpProcesses = s.showMcpProcesses ?? true;
       logRetentionMb = s.logRetentionMb ?? 10;
+      terminalScrollback = s.terminalScrollback ?? 10000;
       cliLogging = s.cliLogging ?? false;
       applyTransparency(transparency);
     } catch (e) {
@@ -536,6 +557,31 @@
           aria-label={t("settings.logRetentionMb")}
         />
         <span class="pct">MB</span>
+      </div>
+    </div>
+
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div
+      class="setting"
+      role="group"
+      title={t("settings.terminalScrollbackHint") + " " + t("settings.resetTip")}
+      oncontextmenu={(e) => {
+        e.preventDefault();
+        resetScrollback();
+      }}
+    >
+      <div class="title">{t("settings.terminalScrollback")}</div>
+      <div class="slider-row">
+        <input
+          class="num-input"
+          type="number"
+          min="1000"
+          max="100000"
+          step="1000"
+          value={terminalScrollback}
+          oninput={onScrollbackInput}
+          aria-label={t("settings.terminalScrollback")}
+        />
       </div>
     </div>
 

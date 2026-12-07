@@ -247,6 +247,9 @@ struct Settings {
     /// against it - the current run's file is never truncated or deleted.
     #[serde(default = "default_log_retention_mb", rename = "logRetentionMb")]
     log_retention_mb: u32,
+    /// Scrollback lines kept per terminal tab; applies to terminals opened afterwards.
+    #[serde(default = "default_terminal_scrollback", rename = "terminalScrollback")]
+    terminal_scrollback: u32,
     /// Whether to keep *previous* hub sessions' CLI logs under `cli-output/`
     /// once this one ends (see `open_run_log`). The running session's log is
     /// always written either way; this only governs history. Separate from
@@ -278,6 +281,9 @@ fn default_locale_resolved() -> String {
 fn default_log_retention_mb() -> u32 {
     10
 }
+fn default_terminal_scrollback() -> u32 {
+    10_000
+}
 
 impl Default for Settings {
     fn default() -> Self {
@@ -297,6 +303,7 @@ impl Default for Settings {
             locale: default_locale(),
             locale_resolved: default_locale_resolved(),
             log_retention_mb: default_log_retention_mb(),
+            terminal_scrollback: default_terminal_scrollback(),
             cli_logging: false,
         }
     }
@@ -1424,6 +1431,14 @@ fn run_log_bytes(id: String, app: AppHandle, state: State<HubState>) -> Result<S
         Err(ref e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
         Err(e) => Err(format!("cannot read {}: {e}", path.display())),
     }
+}
+
+#[tauri::command]
+fn set_terminal_scrollback(value: u32, app: AppHandle, state: State<HubState>) -> Result<(), String> {
+    update_settings(&app, &state, |settings| {
+        settings.terminal_scrollback = value.clamp(1_000, 100_000)
+    })
+    .map(|_| ())
 }
 
 #[tauri::command]
@@ -4076,6 +4091,7 @@ pub fn run() {
             set_show_statusbar,
             set_show_mcp_processes,
             set_log_retention_mb,
+            set_terminal_scrollback,
             reveal_log,
             run_log_bytes,
             stop_mcp_shim,

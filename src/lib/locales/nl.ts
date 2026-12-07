@@ -120,6 +120,8 @@ export const nl: PartialDict = {
   "settings.copyCliOutputPath": "Pad van CLI-logmap kopiëren",
   "settings.logRetentionMb": "Logbewaring per app",
   "settings.logRetentionMbHint": "Limiet, in MB, voor de totale grootte van de CLI-logs van elke app onder cli-output/ uit eerdere sessies. Het log van de huidige sessie wordt door deze limiet nooit ingekort of weggegooid.",
+  "settings.terminalScrollback": "Terminal-scrollbackregels",
+  "settings.terminalScrollbackHint": "Regels geschiedenis per terminaltab (1.000-100.000). Geldt voor daarna geopende tabs.",
   "settings.showInTray": "Weergeven in systeemvak",
   "settings.showInTrayHint": "Houdt het Moonpool-pictogram in het systeemvak zichtbaar.",
   "settings.showInTaskbar": "Weergeven in taakbalk",

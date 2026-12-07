@@ -119,6 +119,8 @@ export const fr: PartialDict = {
   "settings.copyCliOutputPath": "Copier le chemin du dossier des journaux CLI",
   "settings.logRetentionMb": "Conservation des journaux par app",
   "settings.logRetentionMbHint": "Plafond, en Mo, de la taille cumulée des journaux CLI de chaque app dans cli-output/ pour les sessions passées. Le journal de la session en cours n'est jamais tronqué ni supprimé par ce plafond.",
+  "settings.terminalScrollback": "Lignes de défilement du terminal",
+  "settings.terminalScrollbackHint": "Lignes d'historique conservées par onglet (1 000-100 000). S'applique aux onglets ouverts ensuite.",
   "settings.showInTray": "Afficher dans la zone de notification",
   "settings.showInTrayHint": "Garde l'icône de Moonpool visible dans la zone de notification.",
   "settings.showInTaskbar": "Afficher dans la barre des tâches",

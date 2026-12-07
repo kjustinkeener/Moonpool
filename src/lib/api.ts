@@ -46,6 +46,8 @@ export interface Settings {
   locale: string;
   /** Cap, MB, on the combined size of an app's PAST sessions' CLI logs (see cli-output/<app>/). */
   logRetentionMb: number;
+  /** Scrollback lines per terminal tab (1000-100000); applies to tabs opened afterwards. */
+  terminalScrollback: number;
   /** Whether past sessions' CLI logs are kept. This session's log is always written. */
   cliLogging: boolean;
 }
@@ -82,6 +84,8 @@ export const setShowStatusbar = (enabled: boolean) =>
   invoke<void>("set_show_statusbar", { enabled });
 export const setShowMcpProcesses = (enabled: boolean) =>
   invoke<void>("set_show_mcp_processes", { enabled });
+export const setTerminalScrollback = (value: number) =>
+  invoke<void>("set_terminal_scrollback", { value });
 export const setLogRetentionMb = (value: number) =>
   invoke<void>("set_log_retention_mb", { value });
 export const setCliLogging = (enabled: boolean) =>
