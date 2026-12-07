@@ -46,6 +46,8 @@
     startAtLogin: initial?.startAtLogin ?? false,
     startDelay: initial?.startDelay != null ? String(initial.startDelay) : "",
     notify: initial?.notify ?? false,
+    runEvery: initial?.runEvery != null ? String(initial.runEvery) : "",
+    runAt: initial?.runAt ?? "",
     restart: initial?.restart ?? "",
     restartDelay: initial?.restartDelay != null ? String(initial.restartDelay) : "",
     maxRestarts: initial?.maxRestarts != null ? String(initial.maxRestarts) : "",
@@ -70,12 +72,14 @@
     | "name" | "group" | "type" | "note"
     | "cwd" | "command" | "port" | "url" | "openBrowser"
     | "startAtLogin" | "startDelay"
+    | "runEvery" | "runAt"
     | "notify" | "restart" | "restartDelay" | "maxRestarts" | "healthUrl" | "healthInterval" | "healthFailures"
     | "processName" | "mcpProcessName" | "killMode" | "stopCommand" | "env";
   let tabs = $derived([
     { id: "general", label: t("editor.tabGeneral"), fields: ["name", "group", "type", "note"] as FieldId[] },
     { id: "launch", label: t("editor.tabLaunch"), fields: ["cwd", "command", "port", "url", "openBrowser"] as FieldId[] },
     { id: "start", label: t("editor.tabStart"), fields: ["startAtLogin", "startDelay"] as FieldId[] },
+    { id: "when", label: t("editor.tabWhen"), fields: ["runEvery", "runAt"] as FieldId[] },
     {
       id: "keep",
       label: t("editor.tabKeep"),
@@ -111,6 +115,8 @@
     openBrowser: "open browser " + t("editor.openBrowserHint"),
     startAtLogin: "startAtLogin start at login autostart boot " + t("editor.startAtLoginHint"),
     startDelay: "startDelay delay seconds wait " + t("editor.startDelayHint"),
+    runEvery: "runEvery schedule repeat interval minutes " + t("editor.runEveryHint"),
+    runAt: "runAt schedule daily time clock " + t("editor.runAtHint"),
     notify: "notify notification alert toast crash " + t("editor.notifyHint"),
     restart: "restart crash exit supervise always on-failure " + t("editor.restartHint"),
     restartDelay: "restartDelay wait seconds " + t("editor.restartDelayHint"),
@@ -287,13 +293,13 @@
       return;
     }
     const counts: Record<string, number | undefined> = {};
-    for (const k of ["restartDelay", "maxRestarts", "healthInterval", "healthFailures"] as const) {
+    for (const k of ["restartDelay", "maxRestarts", "healthInterval", "healthFailures", "runEvery"] as const) {
       const raw = f[k].trim();
       const n = raw === "" ? undefined : Number(raw);
       if (n !== undefined && (!Number.isInteger(n) || n < 0)) {
         error = `${k} must be a whole number`;
         query = "";
-        tab = "keep";
+        tab = k === "runEvery" ? "when" : "keep";
         return;
       }
       counts[k] = n;
@@ -316,6 +322,8 @@
       openBrowser: f.openBrowser,
       startAtLogin: f.startAtLogin || undefined,
       notify: f.notify || undefined,
+      runEvery: counts.runEvery || undefined,
+      runAt: f.runAt.trim() || undefined,
       startDelay: f.startAtLogin ? delay : undefined,
       restart: (f.restart && f.restart !== "never" ? f.restart : undefined) as AppEntry["restart"],
       restartDelay: restartOn ? counts.restartDelay : undefined,
@@ -390,6 +398,11 @@
     <div class="type-hint wide">{t("editor.startAtLoginNote")}</div>
   {:else if id === "startDelay"}
     <label class:dim={!f.startAtLogin} title={t("editor.startDelayHint")}><span class="lbl">startDelay{@render dot(id)}</span><input type="number" inputmode="numeric" min="0" step="1" bind:value={f.startDelay} placeholder="0" /></label>
+  {:else if id === "runEvery"}
+    <label title={t("editor.runEveryHint")}><span class="lbl">runEvery{@render dot(id)}</span><input type="number" inputmode="numeric" min="1" step="1" bind:value={f.runEvery} placeholder="60" /></label>
+  {:else if id === "runAt"}
+    <label class="wide" title={t("editor.runAtHint")}><span class="lbl">runAt{@render dot(id)}</span><input bind:value={f.runAt} placeholder="08:30, 17:00" /></label>
+    <div class="type-hint wide">{t("editor.scheduleNote")}</div>
   {:else if id === "notify"}
     <label class="check wide" title={t("editor.notifyHint")}><input type="checkbox" bind:checked={f.notify} /> {t("editor.notify")}{@render dot(id)}</label>
   {:else if id === "restart"}

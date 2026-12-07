@@ -120,6 +120,13 @@ struct AppEntry {
     env: Option<HashMap<String, String>>,
     /// Launch this app when Moonpool itself starts at login (the `--hidden` start).
     /// Apps start in manifest order, each after its own `startDelay`.
+    /// Launch this app every N minutes while Moonpool is running (skipped if it is
+    /// still running from the last time).
+    #[serde(default, rename = "runEvery", skip_serializing_if = "Option::is_none")]
+    run_every: Option<u32>,
+    /// Launch this app daily at these local times, comma separated (`08:30, 17:00`).
+    #[serde(default, rename = "runAt", skip_serializing_if = "Option::is_none")]
+    run_at: Option<String>,
     /// Show a desktop notification when this app crashes, is restarted by its health
     /// check, or is given up on.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -1906,6 +1913,70 @@ fn maybe_restart(app: &AppHandle, id: &str, success: bool, lived: Duration) {
                 ticket: None,
             },
         );
+    });
+}
+
+/// Parses `08:30, 17:00` into minutes since midnight; bad entries are skipped.
+fn parse_run_times(text: &str) -> Vec<u32> {
+    text.split(',')
+        .filter_map(|part| {
+            let (h, m) = part.trim().split_once(':')?;
+            let (h, m): (u32, u32) = (h.trim().parse().ok()?, m.trim().parse().ok()?);
+            (h < 24 && m < 60).then_some(h * 60 + m)
+        })
+        .collect()
+}
+
+/// Launches apps on their `runEvery` / `runAt` schedules. Runs only while Moonpool does.
+fn spawn_scheduler(app: AppHandle) {
+    use chrono::Timelike;
+    std::thread::spawn(move || {
+        let begun = Instant::now();
+        let mut last_every: HashMap<String, Instant> = HashMap::new();
+        // Which calendar minute each app last fired for `runAt`, so a 20s tick fires once.
+        let mut last_at: HashMap<String, (chrono::NaiveDate, u32)> = HashMap::new();
+        loop {
+            std::thread::sleep(Duration::from_secs(20));
+            let Some(state) = app.try_state::<HubState>() else {
+                return;
+            };
+            let entries: Vec<AppEntry> = lock(&state.manifest)
+                .iter()
+                .filter(|e| e.run_every.is_some() || e.run_at.is_some())
+                .cloned()
+                .collect();
+            let now = chrono::Local::now();
+            let minute = now.hour() * 60 + now.minute();
+            for e in entries {
+                let mut due = false;
+                if let Some(mins) = e.run_every.filter(|m| *m > 0) {
+                    let since = last_every.get(&e.id).copied().unwrap_or(begun);
+                    if since.elapsed() >= Duration::from_secs(mins as u64 * 60) {
+                        last_every.insert(e.id.clone(), Instant::now());
+                        due = true;
+                    }
+                }
+                if let Some(text) = &e.run_at {
+                    let key = (now.date_naive(), minute);
+                    if parse_run_times(text).contains(&minute) && last_at.get(&e.id) != Some(&key) {
+                        last_at.insert(e.id.clone(), key);
+                        due = true;
+                    }
+                }
+                let running = state.apps.lock().map_or(true, |a| a.contains_key(&e.id));
+                if due && !running {
+                    log_line(&app, &format!("scheduled start: {}", e.id));
+                    let _ = app.emit(
+                        "control://command",
+                        ControlCommand {
+                            action: "launch".into(),
+                            arg: Some(e.id.clone()),
+                            ticket: None,
+                        },
+                    );
+                }
+            }
+        }
     });
 }
 
@@ -3737,6 +3808,7 @@ pub fn run() {
                 spawn_login_launches(handle.clone());
             }
             spawn_health_checker(handle.clone());
+            spawn_scheduler(handle.clone());
             spawn_status_poller(handle);
             Ok(())
         })
@@ -4625,5 +4697,17 @@ mod restart_tests {
         assert!(restart_wanted(Some("on-failure"), false));
         assert!(!restart_wanted(Some("on-failure"), true));
         assert!(restart_wanted(Some("always"), true));
+    }
+}
+
+#[cfg(test)]
+mod schedule_tests {
+    use super::parse_run_times;
+
+    #[test]
+    fn parses_times_and_skips_bad_ones() {
+        assert_eq!(parse_run_times("08:30, 17:00"), vec![510, 1020]);
+        assert_eq!(parse_run_times("25:00, 9:5, nope, 00:00"), vec![545, 0]);
+        assert!(parse_run_times("").is_empty());
     }
 }

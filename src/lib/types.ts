@@ -19,6 +19,8 @@ export interface AppEntry {
   icon?: string;
   note?: string;
   env?: Record<string, string>;
+  runEvery?: number;
+  runAt?: string;
   notify?: boolean;
   startAtLogin?: boolean;
   startDelay?: number;
