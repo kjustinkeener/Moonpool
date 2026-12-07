@@ -235,6 +235,7 @@ pub fn relaunch_and_exit(app: &AppHandle, exe: &Path) {
     let mut c = Command::new(exe);
     c.arg("--wait-pid").arg(std::process::id().to_string());
     platform::hidden(&mut c);
+    crate::set_child_webview2_dir(&mut c);
     let _ = c.spawn();
     app.exit(0);
 }

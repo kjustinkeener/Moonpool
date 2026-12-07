@@ -1793,6 +1793,24 @@ pub(crate) fn child_webview2_dir() -> Option<std::ffi::OsString> {
         .unwrap_or_else(|| std::env::var_os("WEBVIEW2_USER_DATA_FOLDER"))
 }
 
+/// Give `c` the `child_webview2_dir` value. Self-relaunches need it too, or the new copy takes
+/// Moonpool's profile for the user's value and hands it to every app it launches.
+pub(crate) fn set_child_webview2_dir(c: &mut std::process::Command) {
+    match child_webview2_dir() {
+        Some(v) => c.env("WEBVIEW2_USER_DATA_FOLDER", v),
+        None => c.env_remove("WEBVIEW2_USER_DATA_FOLDER"),
+    };
+}
+
+/// The inherited value, unless it is `own` profile: that came from a Moonpool that started this
+/// one without restoring the environment, not from the user.
+fn users_webview2_dir(
+    inherited: Option<std::ffi::OsString>,
+    own: &std::path::Path,
+) -> Option<std::ffi::OsString> {
+    inherited.filter(|v| std::path::Path::new(v) != own)
+}
+
 /// One line in an app's run history, kept in `history.json` across restarts.
 #[derive(Clone, Serialize, Deserialize)]
 struct HistoryEvent {
@@ -3795,7 +3813,8 @@ pub fn run() {
     // %LOCALAPPDATA%\<identifier>\EBWebView.
     if let Some(dir) = portable::webview_data_dir() {
         let _ = std::fs::create_dir_all(&dir);
-        let _ = ORIG_WEBVIEW2_DIR.set(std::env::var_os("WEBVIEW2_USER_DATA_FOLDER"));
+        let inherited = std::env::var_os("WEBVIEW2_USER_DATA_FOLDER");
+        let _ = ORIG_WEBVIEW2_DIR.set(users_webview2_dir(inherited, &dir));
         std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", &dir);
     }
 
@@ -4860,5 +4879,22 @@ mod missed_run_tests {
         assert!(!missed_run_at(&times, at(6, 8, 0), at(6, 7, 0)));
         assert!(!missed_run_at(&times, at(6, 12, 0), at(6, 9, 0)));
         assert!(!missed_run_at(&[], at(6, 12, 0), at(5, 0, 0)));
+    }
+}
+
+#[cfg(test)]
+mod webview2_dir_tests {
+    use super::users_webview2_dir;
+    use std::path::Path;
+
+    #[test]
+    fn drops_only_moonpools_own_profile() {
+        let own = Path::new("mp-webview");
+        assert_eq!(users_webview2_dir(Some("mp-webview".into()), own), None);
+        assert_eq!(
+            users_webview2_dir(Some("mine".into()), own),
+            Some("mine".into())
+        );
+        assert_eq!(users_webview2_dir(None, own), None);
     }
 }

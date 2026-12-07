@@ -272,6 +272,7 @@ fn self_replace_appimage_and_relaunch(
 
     let mut cmd = std::process::Command::new(target);
     cmd.arg("--wait-pid").arg(std::process::id().to_string());
+    crate::set_child_webview2_dir(&mut cmd);
     if let Err(e) = cmd.spawn() {
         let _ = std::fs::remove_file(target);
         let _ = std::fs::rename(&old, target);
@@ -329,6 +330,7 @@ fn self_replace_and_relaunch(
     let mut c = std::process::Command::new(&cur);
     c.arg("--wait-pid").arg(std::process::id().to_string());
     crate::platform::hidden(&mut c);
+    crate::set_child_webview2_dir(&mut c);
     if let Err(e) = c.spawn() {
         let _ = std::fs::remove_file(&cur);
         let _ = std::fs::rename(&old, &cur);
