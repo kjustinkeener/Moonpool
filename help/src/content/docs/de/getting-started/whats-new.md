@@ -8,6 +8,10 @@ Die vollständigen Hinweise zu jeder Version stehen auf der
 wird in Moonpool mitgeliefert und beschreibt daher immer die Version, die Sie ausführen. Moonpool
 aktualisiert sich selbst; siehe [Aktualisieren](/de/data/updating/).
 
+## 0.3.30
+
+- Behoben: Nach einem Update oder einer Installation konnten von Moonpool gestartete Apps dessen WebView2-Datenordner erben, sodass WebView2-Apps nicht starteten.
+
 ## 0.3.29
 
 - Moonpool beim Anmelden starten: globale Einstellung und pro App ein Start-Tab mit Verzögerung.

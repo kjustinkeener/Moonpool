@@ -5,6 +5,10 @@ description: "最近の Moonpool リリースでの変更点、動作要件、Gi
 
 各リリースの完全なノートは、プロジェクトの[リリースページ](https://github.com/kjustinkeener/Moonpool/releases)にあります。このヘルプは Moonpool に同梱されているため、常に実行しているバージョンの内容を説明しています。Moonpool は自動で更新されます。[更新](/ja/data/updating/)を参照してください。
 
+## 0.3.30
+
+- 修正: 更新またはインストールの後、Moonpool が起動したアプリが Moonpool の WebView2 データフォルダーを引き継ぎ、WebView2 アプリが起動しないことがありました。
+
 ## 0.3.29
 
 - ログイン時に Moonpool を起動:全体設定と、アプリごとの遅延付き「開始」タブ。

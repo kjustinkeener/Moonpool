@@ -5,6 +5,10 @@ description: "了解 Moonpool 近幾個版本的變更、執行所需的環境�
 
 每個版本的完整說明都在專案的 [Releases 頁面](https://github.com/kjustinkeener/Moonpool/releases)上。這份說明隨 Moonpool 一起發行，所以它描述的永遠是你正在執行的版本。Moonpool 會自動更新；請參閱[更新](/zh-hant/data/updating/)。
 
+## 0.3.30
+
+- 修正：更新或安裝後，由 Moonpool 啟動的應用程式可能繼承其 WebView2 資料夾，導致 WebView2 應用程式無法啟動。
+
 ## 0.3.29
 
 - 登入時啟動 Moonpool:全域設定,以及每個應用程式帶延遲的「啟動」分頁。

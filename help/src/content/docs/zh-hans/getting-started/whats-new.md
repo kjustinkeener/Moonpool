@@ -8,6 +8,10 @@ description: "了解 Moonpool 近几个版本的变化、运行所需的环境�
 一起发布，所以它描述的始终是你正在运行的版本。Moonpool 会自动更新；参见
 [更新](/zh-hans/data/updating/)。
 
+## 0.3.30
+
+- 修复：更新或安装后，由 Moonpool 启动的应用可能继承其 WebView2 数据文件夹，导致 WebView2 应用无法启动。
+
 ## 0.3.29
 
 - 登录时启动 Moonpool:全局设置,以及每个应用带延迟的“启动”标签页。

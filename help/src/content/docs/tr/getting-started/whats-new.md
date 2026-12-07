@@ -8,6 +8,10 @@ Her sürümün tam notları projenin
 Moonpool'un içinde gelir, bu yüzden her zaman çalıştırdığınız sürümü anlatır. Moonpool
 kendini günceller; bkz. [Güncelleme](/tr/data/updating/).
 
+## 0.3.30
+
+- Düzeltildi: güncelleme veya kurulumdan sonra Moonpool’un başlattığı uygulamalar onun WebView2 veri klasörünü devralabiliyor ve WebView2 uygulamaları açılmıyordu.
+
 ## 0.3.29
 
 - Oturum açınca Moonpool'u başlat: genel ayar ve uygulama başına gecikmeli Başlat sekmesi.

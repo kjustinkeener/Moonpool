@@ -8,6 +8,10 @@ De volledige notities van elke release staan op de
 help wordt met Moonpool meegeleverd en beschrijft dus altijd de versie die je gebruikt.
 Moonpool werkt zichzelf bij; zie [Bijwerken](/nl/data/updating/).
 
+## 0.3.30
+
+- Opgelost: na bijwerken of installeren konden door Moonpool gestarte apps de WebView2-gegevensmap ervan overnemen, waardoor WebView2-apps niet startten.
+
 ## 0.3.29
 
 - Moonpool starten bij inloggen: een algemene instelling en per app een Start-tab met vertraging.

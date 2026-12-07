@@ -8,6 +8,10 @@ The full notes for every release are on the project's
 Moonpool, so it always describes the version you run. Moonpool updates itself; see
 [Updating](/data/updating/).
 
+## 0.3.30
+
+- Fixed: after updating or installing, apps launched by Moonpool could inherit its WebView2 data folder, so WebView2 apps failed to start.
+
 ## 0.3.29
 
 - Start Moonpool when you log in: a global setting, plus a per-app Start tab with a delay.
