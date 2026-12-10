@@ -81,6 +81,23 @@ pub fn restore(window: &WebviewWindow) -> bool {
     // Only reposition if the saved spot is still on a live monitor.
     let placed =
         on_screen(window, &s) && window.set_position(PhysicalPosition::new(s.x, s.y)).is_ok();
+    let monitors: Vec<_> = window
+        .available_monitors()
+        .unwrap_or_default()
+        .iter()
+        .map(|m| (*m.position(), *m.size()))
+        .collect();
+    crate::log_line(
+        window.app_handle(),
+        &format!(
+            "win restore: saved {}x{} at {},{} placed={placed} now={:?} monitors={monitors:?}",
+            s.width,
+            s.height,
+            s.x,
+            s.y,
+            window.outer_position().ok()
+        ),
+    );
     if s.maximized {
         let _ = window.maximize();
     }
@@ -110,6 +127,10 @@ pub fn save(window: &WebviewWindow) {
             };
             // A collapsed window is parked off every monitor; recording that spot
             // would lose the user's position.
+            crate::log_line(
+                window.app_handle(),
+                &format!("win position: {},{}", now.x, now.y),
+            );
             if on_screen(window, &now) {
                 s = now;
             }
