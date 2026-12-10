@@ -3705,15 +3705,14 @@ fn show_main(app: &AppHandle) {
         if let Ok(sz) = win.inner_size() {
             // Height-only: the sliver is short (~26px). A narrow but full-height
             // window (CLI pane collapsed to the sidebar) is a valid state to show.
-            if sz.height < 300 {
+            // The sliver also sits off-screen, so put the saved position back and
+            // only center when there is none.
+            if sz.height < 300 && !winstate::restore(&win) {
                 let last = app
                     .try_state::<HubState>()
                     .and_then(|s| *lock(&s.last_good_size));
                 if let Some((w, h)) = last {
                     let _ = win.set_size(tauri::PhysicalSize::new(w, h));
-                    // The collapsed sliver also sits at an off-screen minimize
-                    // position, so a resize alone shows it off-screen (taskbar
-                    // button, no visible window). Re-center to bring it on-screen.
                     let _ = win.center();
                 }
             }

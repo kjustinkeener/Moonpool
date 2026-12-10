@@ -63,27 +63,28 @@ fn on_screen(window: &WebviewWindow, s: &WinState) -> bool {
     })
 }
 
-/// Restore the main window's geometry from disk. No-op (keep config defaults) when
+/// Restore the main window's geometry from disk, returning whether it was placed at
+/// the saved position. No-op (keep config defaults) when
 /// there's no file, it's corrupt, or the saved size is degenerate. Call in `setup`
 /// before the poller starts.
-pub fn restore(window: &WebviewWindow) {
+pub fn restore(window: &WebviewWindow) -> bool {
     let Some(path) = state_file(window.app_handle()) else {
-        return;
+        return false;
     };
     let Some(s) = load(&path) else {
-        return; // absent or corrupt -> config default size/pos
+        return false; // absent or corrupt -> config default size/pos
     };
     if s.width < MIN_DIM || s.height < MIN_DIM {
-        return;
+        return false;
     }
     let _ = window.set_size(PhysicalSize::new(s.width, s.height));
     // Only reposition if the saved spot is still on a live monitor.
-    if on_screen(window, &s) {
-        let _ = window.set_position(PhysicalPosition::new(s.x, s.y));
-    }
+    let placed =
+        on_screen(window, &s) && window.set_position(PhysicalPosition::new(s.x, s.y)).is_ok();
     if s.maximized {
         let _ = window.maximize();
     }
+    placed
 }
 
 /// Persist the main window's geometry. Callers already gate this behind the
@@ -100,10 +101,18 @@ pub fn save(window: &WebviewWindow) {
         s.maximized = true;
     } else {
         if let (Ok(sz), Ok(pos)) = (window.inner_size(), window.outer_position()) {
-            s.width = sz.width;
-            s.height = sz.height;
-            s.x = pos.x;
-            s.y = pos.y;
+            let now = WinState {
+                width: sz.width,
+                height: sz.height,
+                x: pos.x,
+                y: pos.y,
+                maximized: false,
+            };
+            // A collapsed window is parked off every monitor; recording that spot
+            // would lose the user's position.
+            if on_screen(window, &now) {
+                s = now;
+            }
         }
         s.maximized = false;
     }
