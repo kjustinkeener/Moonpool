@@ -72,6 +72,8 @@ export const setLaunchAtLogin = (enabled: boolean) =>
   invoke<void>("set_launch_at_login", { enabled });
 export const setTransparency = (value: number) =>
   invoke<void>("set_transparency", { value });
+export const logWindowChange = (reason: string) =>
+  void invoke("log_window_change", { reason }).catch(() => {});
 export const setUiScale = (scale: number) =>
   invoke<void>("set_ui_scale", { scale });
 export const setAlwaysOnTop = (enabled: boolean) =>

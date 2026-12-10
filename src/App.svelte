@@ -14,6 +14,7 @@
     appIcon,
     getSettings,
     setUiScale,
+    logWindowChange,
     onControl,
     reportOutcome,
     frontendReady,
@@ -167,6 +168,7 @@
       const win = getCurrentWindow();
       const sf = await win.scaleFactor();
       const cur = (await win.innerSize()).toLogical(sf);
+      logWindowChange(`zoom resize x${ratio.toFixed(2)}`);
       await win.setSize(new LogicalSize(cur.width * ratio, cur.height * ratio));
     } catch {
       // Resize unavailable; the UI still scales.
@@ -438,6 +440,7 @@
     localStorage.setItem("moonpool.savedMainWidth", String(savedMainWidth));
     try {
       // Keep the divider visible at the right edge of the collapsed launcher.
+      logWindowChange("collapse terminal pane");
       await win.setSize(new LogicalSize(sidebarWidth + RESIZER_W, innerH));
     } catch {}
   }
@@ -455,6 +458,7 @@
       // If the user widened the collapsed launcher, reveal into that existing
       // space instead of snapping the window back to its old width.
       if (window.innerWidth < targetWidth) {
+        logWindowChange("expand terminal pane");
         await win.setSize(new LogicalSize(targetWidth, innerH));
       } else {
         savedMainWidth = Math.max(300, window.innerWidth - sidebarWidth - RESIZER_W);

@@ -44,6 +44,7 @@ mod platform;
 mod portable;
 #[cfg(windows)]
 mod screenshot;
+mod snap;
 mod stats;
 mod update;
 mod winstate;
@@ -1320,6 +1321,12 @@ fn get_settings(state: State<HubState>) -> Result<Settings, String> {
         return Err(error);
     }
     Ok(lock(&state.settings).clone())
+}
+
+/// Records why the frontend is about to resize the window (debug logging only).
+#[tauri::command]
+fn log_window_change(app: AppHandle, reason: String) {
+    log_line(&app, &format!("win ui: {reason}"));
 }
 
 #[tauri::command]
@@ -3699,6 +3706,14 @@ fn show_main(app: &AppHandle) {
         let _ = win.show();
         let _ = win.unminimize();
         let _ = app.emit("hub:visibility", true);
+        winstate::log(
+            &win,
+            format!(
+                "show: size={:?} pos={:?}",
+                win.inner_size().ok(),
+                win.outer_position().ok()
+            ),
+        );
         // If the window was hidden while collapsed to the borderless minimize
         // sliver (~215x26), showing it would bring back that sliver. Re-assert the
         // last good size so Show always restores a usable window.
@@ -3713,8 +3728,12 @@ fn show_main(app: &AppHandle) {
                     .and_then(|s| *lock(&s.last_good_size));
                 if let Some((w, h)) = last {
                     let _ = win.set_size(tauri::PhysicalSize::new(w, h));
+                    winstate::log(&win, "show: no saved position, centering".into());
                     let _ = win.center();
                 }
+            } else if !winstate::is_on_screen(&win) {
+                winstate::log(&win, "show: off screen, restoring".into());
+                winstate::restore(&win);
             }
         }
         let _ = win.set_focus();
@@ -4045,6 +4064,15 @@ pub fn run() {
                     (g.close_to_tray, g.minimize_to_tray)
                 })
                 .unwrap_or((true, true));
+            if window.label() == "main" {
+                if let tauri::WindowEvent::Moved(p) = event {
+                    let mini = window.is_minimized().unwrap_or(false);
+                    log_line(
+                        window.app_handle(),
+                        &format!("win Moved: {},{} minimized={mini}", p.x, p.y),
+                    );
+                }
+            }
             // Trace window geometry events to diagnose the borderless minimize-all
             // collapse (window restoring to a title-bar-height sliver). No-op unless
             // Debug logging is on.
@@ -4091,6 +4119,7 @@ pub fn run() {
                     std::thread::spawn(move || {
                         std::thread::sleep(std::time::Duration::from_millis(200));
                         if w.is_minimized().unwrap_or(false) {
+                            log_line(w.app_handle(), "win minimize to tray");
                             let _ = w.hide();
                             let _ = w.unminimize();
                             let _ = w.app_handle().emit("hub:visibility", false);
@@ -4133,6 +4162,10 @@ pub fn run() {
                                     .try_state::<HubState>()
                                     .and_then(|s| *lock(&s.last_good_size));
                                 if let Some((w, h)) = last {
+                                    log_line(
+                                        window.app_handle(),
+                                        &format!("win re-assert size {w}x{h}"),
+                                    );
                                     let _ = window.set_size(tauri::PhysicalSize::new(w, h));
                                 }
                             }
@@ -4152,6 +4185,7 @@ pub fn run() {
                             );
                             if let Some(wv) = window.app_handle().get_webview_window("main") {
                                 winstate::save(&wv);
+                                winstate::watch(&wv, matches!(event, tauri::WindowEvent::Moved(_)));
                             }
                         }
                     }
@@ -4172,6 +4206,7 @@ pub fn run() {
             app_icon,
             get_settings,
             set_debug_logging,
+            log_window_change,
             set_cli_logging,
             set_close_to_tray,
             set_minimize_to_tray,

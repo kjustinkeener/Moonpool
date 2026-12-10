@@ -8,14 +8,18 @@
 //! bundle - so nothing leaks outside a portable folder and there's no stray AppData
 //! directory.
 //!
-//! Scope is deliberately small: physical size + position + a maximized flag for the
-//! `main` window. A missing or corrupt file falls back to the config default size/pos
+//! Scope is deliberately small: physical size + position, a maximized flag and the
+//! anchored edges (see `snap`) for the `main` window. A missing or corrupt file falls back to the config default size/pos
 //! (1200x780, at the OS default position) by simply doing nothing on restore.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use tauri::{Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
+use tauri::{Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewWindow};
+
+use crate::snap::{self, Anchor, Span};
 
 /// A real window is never smaller than this; used to reject degenerate saved state
 /// (the borderless minimize sliver) and to validate a file before restoring it.
@@ -29,6 +33,8 @@ struct WinState {
     y: i32,
     #[serde(default)]
     maximized: bool,
+    #[serde(default)]
+    anchor: Anchor,
 }
 
 /// `<moonpool_dir>/window-state.json`, mode-aware via `moonpool_dir`.
@@ -51,50 +57,64 @@ fn on_screen(window: &WebviewWindow, s: &WinState) -> bool {
         Ok(m) if !m.is_empty() => m,
         _ => return true,
     };
-    let (l, t) = (s.x, s.y);
-    let (r, b) = (s.x + s.width as i32, s.y + s.height as i32);
-    monitors.iter().any(|m| {
-        let mp = m.position();
-        let ms = m.size();
-        let (ml, mt) = (mp.x, mp.y);
-        let (mr, mb) = (mp.x + ms.width as i32, mp.y + ms.height as i32);
-        // Standard AABB overlap test.
-        l < mr && r > ml && t < mb && b > mt
-    })
+    monitors.iter().any(|m| overlaps(m, s))
 }
 
-/// Restore the main window's geometry from disk, returning whether it was placed at
-/// the saved position. No-op (keep config defaults) when
-/// there's no file, it's corrupt, or the saved size is degenerate. Call in `setup`
-/// before the poller starts.
+fn overlaps(m: &Monitor, s: &WinState) -> bool {
+    let (l, t) = (s.x, s.y);
+    let (r, b) = (s.x + s.width as i32, s.y + s.height as i32);
+    let mp = m.position();
+    let ms = m.size();
+    let (ml, mt) = (mp.x, mp.y);
+    let (mr, mb) = (mp.x + ms.width as i32, mp.y + ms.height as i32);
+    // Standard AABB overlap test.
+    l < mr && r > ml && t < mb && b > mt
+}
+
+/// Restore the main window's geometry from disk, returning whether it was placed on
+/// screen: on its anchored edges if it has any, else at the saved position. No-op
+/// (keep config defaults) when there's no file, it's corrupt, or the saved size is
+/// degenerate. Call in `setup` before the poller starts.
 pub fn restore(window: &WebviewWindow) -> bool {
     let Some(path) = state_file(window.app_handle()) else {
         return false;
     };
     let Some(s) = load(&path) else {
+        log(window, "restore: no readable saved state".into());
         return false; // absent or corrupt -> config default size/pos
     };
     if s.width < MIN_DIM || s.height < MIN_DIM {
+        log(
+            window,
+            format!("restore: saved size {}x{} too small", s.width, s.height),
+        );
         return false;
     }
     let _ = window.set_size(PhysicalSize::new(s.width, s.height));
-    // Only reposition if the saved spot is still on a live monitor.
-    let placed =
-        on_screen(window, &s) && window.set_position(PhysicalPosition::new(s.x, s.y)).is_ok();
-    let monitors: Vec<_> = window
-        .available_monitors()
-        .unwrap_or_default()
-        .iter()
-        .map(|m| (*m.position(), *m.size()))
-        .collect();
-    crate::log_line(
-        window.app_handle(),
-        &format!(
-            "win restore: saved {}x{} at {},{} placed={placed} now={:?} monitors={monitors:?}",
+    let monitors = window.available_monitors().unwrap_or_default();
+    let target = if s.anchor == Anchor::default() {
+        // Only reposition if the saved spot is still on a live monitor.
+        on_screen(window, &s).then(|| PhysicalPosition::new(s.x, s.y))
+    } else {
+        // The saved monitor may be gone or resized; the anchor still means something.
+        monitors
+            .iter()
+            .find(|m| overlaps(m, &s))
+            .cloned()
+            .or_else(|| window.primary_monitor().ok().flatten())
+            .and_then(|m| anchored(window, &m, (s.x, s.y), (s.width, s.height), s.anchor))
+    };
+    let placed = target.is_some_and(|p| window.set_position(p).is_ok());
+    let areas: Vec<_> = monitors.iter().map(|m| *m.work_area()).collect();
+    log(
+        window,
+        format!(
+            "restore: saved {}x{} at {},{} anchor={:?} target={target:?} now={:?} work areas={areas:?}",
             s.width,
             s.height,
             s.x,
             s.y,
+            s.anchor,
             window.outer_position().ok()
         ),
     );
@@ -102,6 +122,238 @@ pub fn restore(window: &WebviewWindow) -> bool {
         let _ = window.maximize();
     }
     placed
+}
+
+/// Whether the window as it stands overlaps a connected monitor.
+pub fn is_on_screen(window: &WebviewWindow) -> bool {
+    match (window.outer_position(), window.inner_size()) {
+        (Ok(p), Ok(sz)) => on_screen(
+            window,
+            &WinState {
+                x: p.x,
+                y: p.y,
+                width: sz.width,
+                height: sz.height,
+                ..Default::default()
+            },
+        ),
+        _ => true,
+    }
+}
+
+pub fn log(window: &WebviewWindow, line: String) {
+    crate::log_line(window.app_handle(), &format!("win {line}"));
+}
+
+/// How far the visible frame sits inside the outer rect: left, top, right, bottom.
+/// Windows pads a resizable window with an invisible border that would leave a gap.
+#[cfg(windows)]
+fn insets(window: &WebviewWindow) -> (i32, i32, i32, i32) {
+    use windows::Win32::Foundation::RECT;
+    use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
+    use windows::Win32::UI::WindowsAndMessaging::GetWindowRect;
+    let Ok(hwnd) = window.hwnd() else {
+        return (0, 0, 0, 0);
+    };
+    let (mut outer, mut seen) = (RECT::default(), RECT::default());
+    let ok = unsafe {
+        GetWindowRect(hwnd, &mut outer).is_ok()
+            && DwmGetWindowAttribute(
+                hwnd,
+                DWMWA_EXTENDED_FRAME_BOUNDS,
+                (&mut seen as *mut RECT).cast(),
+                std::mem::size_of::<RECT>() as u32,
+            )
+            .is_ok()
+    };
+    if !ok {
+        return (0, 0, 0, 0);
+    }
+    (
+        seen.left - outer.left,
+        seen.top - outer.top,
+        outer.right - seen.right,
+        outer.bottom - seen.bottom,
+    )
+}
+
+#[cfg(not(windows))]
+fn insets(_: &WebviewWindow) -> (i32, i32, i32, i32) {
+    (0, 0, 0, 0)
+}
+
+/// The visible spans of a window whose outer position is `pos`, and the matching
+/// spans of `monitor`'s work area.
+fn spans(
+    window: &WebviewWindow,
+    monitor: &Monitor,
+    pos: (i32, i32),
+    size: (u32, u32),
+) -> [(Span, Span); 2] {
+    let (l, t, r, b) = insets(window);
+    // `size` is the inner size; the outer rect adds the frame around it.
+    let (fw, fh) = match (window.outer_size(), window.inner_size()) {
+        (Ok(o), Ok(i)) => (
+            o.width as i32 - i.width as i32,
+            o.height as i32 - i.height as i32,
+        ),
+        _ => (0, 0),
+    };
+    let area = monitor.work_area();
+    [
+        (
+            Span {
+                start: pos.0 + l,
+                len: size.0 as i32 + fw - l - r,
+            },
+            Span {
+                start: area.position.x,
+                len: area.size.width as i32,
+            },
+        ),
+        (
+            Span {
+                start: pos.1 + t,
+                len: size.1 as i32 + fh - t - b,
+            },
+            Span {
+                start: area.position.y,
+                len: area.size.height as i32,
+            },
+        ),
+    ]
+}
+
+/// The outer position that puts the window on `anchor` within `monitor`.
+fn anchored(
+    window: &WebviewWindow,
+    monitor: &Monitor,
+    pos: (i32, i32),
+    size: (u32, u32),
+    anchor: Anchor,
+) -> Option<PhysicalPosition<i32>> {
+    let [(wx, ax), (wy, ay)] = spans(window, monitor, pos, size);
+    let (l, t, _, _) = insets(window);
+    Some(PhysicalPosition::new(
+        snap::place(anchor.x, wx, ax) - l,
+        snap::place(anchor.y, wy, ay) - t,
+    ))
+}
+
+/// Act on a move or resize that has settled. After a drag, snap to nearby edges and
+/// remember them; after anything else, return to the remembered ones.
+fn settle(window: &WebviewWindow, dragged: bool) {
+    if window.is_minimized().unwrap_or(false)
+        || window.is_maximized().unwrap_or(false)
+        || !window.is_visible().unwrap_or(false)
+    {
+        return;
+    }
+    let (Some(path), Ok(pos), Ok(size), Ok(Some(monitor))) = (
+        state_file(window.app_handle()),
+        window.outer_position(),
+        window.inner_size(),
+        window.current_monitor(),
+    ) else {
+        return;
+    };
+    if size.width < MIN_DIM || size.height < MIN_DIM {
+        return;
+    }
+    let mut s = load(&path).unwrap_or_default();
+    let (at, size) = ((pos.x, pos.y), (size.width, size.height));
+    let anchor = if dragged {
+        let reach = (snap::SNAP_PX * monitor.scale_factor()).round() as i32;
+        let [(wx, ax), (wy, ay)] = spans(window, &monitor, at, size);
+        Anchor {
+            x: snap::side_of(wx, ax, reach),
+            y: snap::side_of(wy, ay, reach),
+        }
+    } else {
+        s.anchor
+    };
+    if dragged && anchor != s.anchor {
+        log(
+            window,
+            format!("anchor {:?} -> {anchor:?} after a drag", s.anchor),
+        );
+        s.anchor = anchor;
+        write(&path, &s);
+    }
+    if anchor == Anchor::default() {
+        return;
+    }
+    let (l, t, _, _) = insets(window);
+    let [(wx, ax), (wy, ay)] = spans(window, &monitor, at, size);
+    // A free axis is left exactly where the user put it.
+    let x = anchor
+        .x
+        .map_or(pos.x, |side| snap::place(Some(side), wx, ax) - l);
+    let y = anchor
+        .y
+        .map_or(pos.y, |side| snap::place(Some(side), wy, ay) - t);
+    if (x, y) != at {
+        log(
+            window,
+            format!("snap {},{} -> {x},{y} (dragged={dragged})", pos.x, pos.y),
+        );
+        let _ = window.set_position(PhysicalPosition::new(x, y));
+    }
+}
+
+#[cfg(windows)]
+fn user_moving() -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        GetAsyncKeyState, VK_LBUTTON, VK_LWIN, VK_RBUTTON, VK_RWIN,
+    };
+    // Both buttons, since a left-handed setup swaps which one drags; the Windows key
+    // because Win+arrows is the user placing the window too.
+    [VK_LBUTTON, VK_RBUTTON, VK_LWIN, VK_RWIN]
+        .iter()
+        .any(|k| unsafe { GetAsyncKeyState(i32::from(k.0)) } < 0)
+}
+
+/// Watch main-window move and resize events and settle once they stop and the mouse
+/// and Windows key are released.
+pub fn watch(window: &WebviewWindow, moved: bool) {
+    static EVENTS: AtomicU64 = AtomicU64::new(0);
+    static WAITING: AtomicBool = AtomicBool::new(false);
+    static DRAGGED: AtomicBool = AtomicBool::new(false);
+    // Elsewhere there is no button state to read, so any move counts as a drag.
+    #[cfg(windows)]
+    let (dragging, held) = {
+        let _ = moved;
+        (user_moving(), user_moving as fn() -> bool)
+    };
+    #[cfg(not(windows))]
+    let (dragging, held) = (moved, (|| false) as fn() -> bool);
+    if dragging {
+        DRAGGED.store(true, Ordering::SeqCst);
+    }
+    EVENTS.fetch_add(1, Ordering::SeqCst);
+    if WAITING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let window = window.clone();
+    std::thread::spawn(move || {
+        loop {
+            let before = EVENTS.load(Ordering::SeqCst);
+            std::thread::sleep(Duration::from_millis(150));
+            if EVENTS.load(Ordering::SeqCst) == before && !held() {
+                break;
+            }
+        }
+        WAITING.store(false, Ordering::SeqCst);
+        let dragged = DRAGGED.swap(false, Ordering::SeqCst);
+        let w = window.clone();
+        let _ = window.run_on_main_thread(move || settle(&w, dragged));
+    });
+}
+
+fn write(path: &Path, s: &WinState) {
+    if let Ok(json) = serde_json::to_string_pretty(s) {
+        let _ = crate::persistence::atomic_write(path, json.as_bytes());
+    }
 }
 
 /// Persist the main window's geometry. Callers already gate this behind the
@@ -123,21 +375,20 @@ pub fn save(window: &WebviewWindow) {
                 height: sz.height,
                 x: pos.x,
                 y: pos.y,
-                maximized: false,
+                ..s.clone()
             };
             // A collapsed window is parked off every monitor; recording that spot
             // would lose the user's position.
-            crate::log_line(
-                window.app_handle(),
-                &format!("win position: {},{}", now.x, now.y),
-            );
             if on_screen(window, &now) {
                 s = now;
+            } else {
+                log(
+                    window,
+                    format!("not saving off-screen position {},{}", now.x, now.y),
+                );
             }
         }
         s.maximized = false;
     }
-    if let Ok(json) = serde_json::to_string_pretty(&s) {
-        let _ = crate::persistence::atomic_write(&path, json.as_bytes());
-    }
+    write(&path, &s);
 }
