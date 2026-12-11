@@ -340,11 +340,13 @@ unsafe extern "system" fn drag_proc(
     use windows::Win32::UI::HiDpi::GetDpiForWindow;
     use windows::Win32::UI::Shell::DefSubclassProc;
     use windows::Win32::UI::WindowsAndMessaging::{
-        GetCursorPos, GetWindowRect, IsZoomed, WM_ENTERSIZEMOVE, WM_MOVING,
+        GetCursorPos, GetWindowRect, IsZoomed, WM_ENTERSIZEMOVE, WM_EXITSIZEMOVE, WM_MOVING,
     };
     // Where the cursor grabbed the window. The position is derived from the cursor each
     // time, so a snapped window still follows it and pulls free.
     static GRAB: Mutex<Option<(i32, i32)>> = Mutex::new(None);
+    // The outer rect as the loop began, to tell a real drag or resize from a mere click.
+    static START: Mutex<Option<RECT>> = Mutex::new(None);
 
     if msg == WM_ENTERSIZEMOVE {
         let (mut cursor, mut rect) = (POINT::default(), RECT::default());
@@ -354,6 +356,15 @@ unsafe extern "system" fn drag_proc(
             && GetWindowRect(hwnd, &mut rect).is_ok())
         .then(|| (cursor.x - rect.left, cursor.y - rect.top));
         *GRAB.lock().unwrap_or_else(|e| e.into_inner()) = grab;
+        let mut start = RECT::default();
+        *START.lock().unwrap_or_else(|e| e.into_inner()) =
+            GetWindowRect(hwnd, &mut start).is_ok().then_some(start);
+    } else if msg == WM_EXITSIZEMOVE {
+        let start = START.lock().unwrap_or_else(|e| e.into_inner()).take();
+        let mut end = RECT::default();
+        if GetWindowRect(hwnd, &mut end).is_ok() && start.is_some_and(|s| s != end) {
+            DRAGGED.store(true, Ordering::SeqCst);
+        }
     } else if msg == WM_MOVING {
         // For WM_MOVING, lparam points at the proposed outer rect, which we may change.
         let rect = &mut *(lparam.0 as *mut RECT);
@@ -361,7 +372,7 @@ unsafe extern "system" fn drag_proc(
         let mut cursor = POINT::default();
         let grab = *GRAB.lock().unwrap_or_else(|e| e.into_inner());
         let (x, y) = match grab {
-            Some((dx, dy)) if user_moving() && GetCursorPos(&mut cursor).is_ok() => {
+            Some((dx, dy)) if input_held() && GetCursorPos(&mut cursor).is_ok() => {
                 (cursor.x - dx, cursor.y - dy)
             }
             _ => (rect.left, rect.top),
@@ -414,28 +425,47 @@ unsafe extern "system" fn drag_proc(
 }
 
 #[cfg(windows)]
-fn user_moving() -> bool {
-    use windows::Win32::UI::Input::KeyboardAndMouse::{
-        GetAsyncKeyState, VK_LBUTTON, VK_LWIN, VK_RBUTTON, VK_RWIN,
-    };
-    // Both buttons, since a left-handed setup swaps which one drags; the Windows key
-    // because Win+arrows is the user placing the window too.
-    [VK_LBUTTON, VK_RBUTTON, VK_LWIN, VK_RWIN]
-        .iter()
-        .any(|k| unsafe { GetAsyncKeyState(i32::from(k.0)) } < 0)
+fn key_down(key: windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY) -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
+    unsafe { GetAsyncKeyState(i32::from(key.0)) < 0 }
 }
+
+/// A mouse button or the Windows key is held, so the window may still be on its way.
+#[cfg(windows)]
+fn input_held() -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{VK_LBUTTON, VK_LWIN, VK_RBUTTON, VK_RWIN};
+    // Both buttons, since a left-handed setup swaps which one drags.
+    [VK_LBUTTON, VK_RBUTTON, VK_LWIN, VK_RWIN]
+        .into_iter()
+        .any(key_down)
+}
+
+/// Win+arrows places the window without a move loop. The arrow matters: Win+D and the
+/// like also hold the Windows key while the window comes and goes.
+#[cfg(windows)]
+fn arrow_snapping() -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{
+        VK_DOWN, VK_LEFT, VK_LWIN, VK_RIGHT, VK_RWIN, VK_UP,
+    };
+    [VK_LWIN, VK_RWIN].into_iter().any(key_down)
+        && [VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN]
+            .into_iter()
+            .any(key_down)
+}
+
+/// Set once the user has placed the window, until `settle` records where.
+static DRAGGED: AtomicBool = AtomicBool::new(false);
 
 /// Watch main-window move and resize events and settle once they stop and the mouse
 /// and Windows key are released.
 pub fn watch(window: &WebviewWindow, moved: bool) {
     static EVENTS: AtomicU64 = AtomicU64::new(0);
     static WAITING: AtomicBool = AtomicBool::new(false);
-    static DRAGGED: AtomicBool = AtomicBool::new(false);
     // Elsewhere there is no button state to read, so any move counts as a drag.
     #[cfg(windows)]
     let (dragging, held) = {
         let _ = moved;
-        (user_moving(), user_moving as fn() -> bool)
+        (arrow_snapping(), input_held as fn() -> bool)
     };
     #[cfg(not(windows))]
     let (dragging, held) = (moved, (|| false) as fn() -> bool);
