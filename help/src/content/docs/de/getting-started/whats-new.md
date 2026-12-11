@@ -8,6 +8,11 @@ Die vollständigen Hinweise zu jeder Version stehen auf der
 wird in Moonpool mitgeliefert und beschreibt daher immer die Version, die Sie ausführen. Moonpool
 aktualisiert sich selbst; siehe [Aktualisieren](/de/data/updating/).
 
+## 0.3.31
+
+- Das Fenster rastet beim Ziehen an den Bildschirmrändern ein, merkt sich den Rand oder die Ecke, an der Sie es ablegen, und kehrt nach einem Neustart oder einer Größenänderung dorthin zurück. Es bleibt vollständig auf dem Bildschirm.
+- Behoben: Das Anzeigen des Fensters über den Infobereich konnte es in die Mitte verschieben und die gespeicherte Position verwerfen.
+
 ## 0.3.30
 
 - Behoben: Nach einem Update oder einer Installation konnten von Moonpool gestartete Apps dessen WebView2-Datenordner erben, sodass WebView2-Apps nicht starteten.

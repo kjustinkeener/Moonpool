@@ -8,6 +8,11 @@ Her sürümün tam notları projenin
 Moonpool'un içinde gelir, bu yüzden her zaman çalıştırdığınız sürümü anlatır. Moonpool
 kendini günceller; bkz. [Güncelleme](/tr/data/updating/).
 
+## 0.3.31
+
+- Pencere sürüklerken ekran kenarlarına yapışır, bıraktığınız kenarı veya köşeyi hatırlar ve yeniden başlatma ya da boyut değişikliğinden sonra oraya döner. Her zaman ekranın içinde kalır.
+- Düzeltildi: pencereyi tepsiden göstermek onu ortaya taşıyabiliyor ve kayıtlı konum kayboluyordu.
+
 ## 0.3.30
 
 - Düzeltildi: güncelleme veya kurulumdan sonra Moonpool’un başlattığı uygulamalar onun WebView2 veri klasörünü devralabiliyor ve WebView2 uygulamaları açılmıyordu.

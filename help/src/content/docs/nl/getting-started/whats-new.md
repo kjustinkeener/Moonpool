@@ -8,6 +8,11 @@ De volledige notities van elke release staan op de
 help wordt met Moonpool meegeleverd en beschrijft dus altijd de versie die je gebruikt.
 Moonpool werkt zichzelf bij; zie [Bijwerken](/nl/data/updating/).
 
+## 0.3.31
+
+- Het venster klikt tijdens het slepen vast aan de schermranden, onthoudt de rand of hoek waar je het neerzet en keert daar terug na een herstart of formaatwijziging. Het blijft volledig binnen het scherm.
+- Opgelost: het venster tonen vanuit het systeemvak kon het naar het midden verplaatsen, waardoor de opgeslagen positie verloren ging.
+
 ## 0.3.30
 
 - Opgelost: na bijwerken of installeren konden door Moonpool gestarte apps de WebView2-gegevensmap ervan overnemen, waardoor WebView2-apps niet startten.

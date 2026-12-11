@@ -7,6 +7,11 @@ Pełne informacje o każdym wydaniu znajdują się na [stronie Releases](https:/
 projektu. Ta pomoc jest dostarczana wraz z Moonpool, więc zawsze opisuje używaną wersję. Moonpool
 aktualizuje się samodzielnie; zob. [Aktualizacje](/pl/data/updating/).
 
+## 0.3.31
+
+- Okno przyciąga się do krawędzi ekranu podczas przeciągania, zapamiętuje krawędź lub róg, w którym je zostawisz, i wraca tam po ponownym uruchomieniu lub zmianie rozmiaru. Zawsze mieści się na ekranie.
+- Naprawiono: pokazanie okna z zasobnika mogło przenieść je na środek i utracić zapisaną pozycję.
+
 ## 0.3.30
 
 - Naprawiono: po aktualizacji lub instalacji aplikacje uruchamiane przez Moonpool mogły dziedziczyć jego folder danych WebView2, przez co aplikacje WebView2 nie startowały.

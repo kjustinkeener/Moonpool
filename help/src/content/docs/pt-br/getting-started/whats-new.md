@@ -8,6 +8,11 @@ As notas completas de cada versão estão na
 distribuída dentro do Moonpool, então sempre descreve a versão que você usa. O Moonpool se atualiza
 sozinho; veja [Atualização](/pt-br/data/updating/).
 
+## 0.3.31
+
+- A janela se encaixa nas bordas da tela enquanto você a arrasta, lembra a borda ou o canto onde foi deixada e volta para lá após reiniciar ou redimensionar. Ela fica sempre inteira na tela.
+- Corrigido: mostrar a janela pela bandeja podia movê-la para o centro e perder a posição salva.
+
 ## 0.3.30
 
 - Corrigido: após atualizar ou instalar, os apps iniciados pelo Moonpool podiam herdar a pasta de dados do WebView2 dele, e apps WebView2 não abriam.

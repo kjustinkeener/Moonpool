@@ -5,6 +5,11 @@ description: "了解 Moonpool 近幾個版本的變更、執行所需的環境�
 
 每個版本的完整說明都在專案的 [Releases 頁面](https://github.com/kjustinkeener/Moonpool/releases)上。這份說明隨 Moonpool 一起發行，所以它描述的永遠是你正在執行的版本。Moonpool 會自動更新；請參閱[更新](/zh-hant/data/updating/)。
 
+## 0.3.31
+
+- 拖曳時視窗會貼齊螢幕邊緣，記住你放置的邊或角，並在重新啟動或調整大小後回到原處。視窗一律完整位於螢幕內。
+- 修正：從系統匣顯示視窗時可能將其移到中央，遺失已儲存的位置。
+
 ## 0.3.30
 
 - 修正：更新或安裝後，由 Moonpool 啟動的應用程式可能繼承其 WebView2 資料夾，導致 WebView2 應用程式無法啟動。

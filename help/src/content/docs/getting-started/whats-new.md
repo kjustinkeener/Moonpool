@@ -8,6 +8,11 @@ The full notes for every release are on the project's
 Moonpool, so it always describes the version you run. Moonpool updates itself; see
 [Updating](/data/updating/).
 
+## 0.3.31
+
+- The window snaps to the edges of the screen as you drag it, remembers the edge or corner you leave it on, and returns there after a restart or resize. It stays fully inside the screen.
+- Fixed: showing the window from the tray could move it to the center and lose your saved position.
+
 ## 0.3.30
 
 - Fixed: after updating or installing, apps launched by Moonpool could inherit its WebView2 data folder, so WebView2 apps failed to start.

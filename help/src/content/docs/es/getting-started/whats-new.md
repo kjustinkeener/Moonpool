@@ -8,6 +8,11 @@ Las notas completas de cada versión están en la
 distribuye dentro de Moonpool, así que siempre describe la versión que usas. Moonpool se actualiza solo;
 consulta [Actualización](/es/data/updating/).
 
+## 0.3.31
+
+- La ventana se ajusta a los bordes de la pantalla mientras la arrastras, recuerda el borde o la esquina donde la dejas y vuelve allí tras reiniciar o cambiar de tamaño. Queda siempre dentro de la pantalla.
+- Corregido: mostrar la ventana desde la bandeja podía llevarla al centro y perder la posición guardada.
+
 ## 0.3.30
 
 - Corregido: tras actualizar o instalar, las apps iniciadas por Moonpool podían heredar su carpeta de datos de WebView2, y las apps WebView2 no arrancaban.

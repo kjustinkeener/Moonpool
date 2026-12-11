@@ -8,6 +8,11 @@ Le note complete di ogni versione sono nella
 è inclusa in Moonpool, quindi descrive sempre la versione che esegui. Moonpool si aggiorna da
 solo; vedi [Aggiornamenti](/it/data/updating/).
 
+## 0.3.31
+
+- La finestra si aggancia ai bordi dello schermo mentre la trascini, ricorda il bordo o l’angolo in cui la lasci e vi ritorna dopo un riavvio o un ridimensionamento. Resta interamente nello schermo.
+- Corretto: mostrare la finestra dall’area di notifica poteva spostarla al centro e perdere la posizione salvata.
+
 ## 0.3.30
 
 - Corretto: dopo un aggiornamento o un'installazione, le app avviate da Moonpool potevano ereditare la sua cartella dati WebView2 e le app WebView2 non si avviavano.
