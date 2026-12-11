@@ -8,6 +8,10 @@ Her sürümün tam notları projenin
 Moonpool'un içinde gelir, bu yüzden her zaman çalıştırdığınız sürümü anlatır. Moonpool
 kendini günceller; bkz. [Güncelleme](/tr/data/updating/).
 
+## 0.3.32
+
+- Düzeltildi: bir fare düğmesi veya Windows tuşu basılıyken pencere hareket ederse (örneğin Win+D) kayıtlı ekran köşesi unutulabiliyordu. Artık yalnızca sürükleme, boyutlandırma veya Win+ok tuşları değiştirir.
+
 ## 0.3.31
 
 - Pencere sürüklerken ekran kenarlarına yapışır, bıraktığınız kenarı veya köşeyi hatırlar ve yeniden başlatma ya da boyut değişikliğinden sonra oraya döner. Her zaman ekranın içinde kalır.

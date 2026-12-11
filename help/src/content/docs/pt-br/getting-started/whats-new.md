@@ -8,6 +8,10 @@ As notas completas de cada versão estão na
 distribuída dentro do Moonpool, então sempre descreve a versão que você usa. O Moonpool se atualiza
 sozinho; veja [Atualização](/pt-br/data/updating/).
 
+## 0.3.32
+
+- Corrigido: o canto salvo podia ser esquecido se a janela se movesse com um botão do mouse ou a tecla Windows pressionados, por exemplo com Win+D. Agora só arrastar, redimensionar ou Win+setas o alteram.
+
 ## 0.3.31
 
 - A janela se encaixa nas bordas da tela enquanto você a arrasta, lembra a borda ou o canto onde foi deixada e volta para lá após reiniciar ou redimensionar. Ela fica sempre inteira na tela.

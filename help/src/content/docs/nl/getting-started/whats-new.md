@@ -8,6 +8,10 @@ De volledige notities van elke release staan op de
 help wordt met Moonpool meegeleverd en beschrijft dus altijd de versie die je gebruikt.
 Moonpool werkt zichzelf bij; zie [Bijwerken](/nl/data/updating/).
 
+## 0.3.32
+
+- Opgelost: de opgeslagen schermhoek kon vergeten worden als het venster bewoog terwijl een muisknop of de Windows-toets was ingedrukt, bijvoorbeeld bij Win+D. Alleen slepen, formaat wijzigen of Win+pijltoetsen veranderen die nu.
+
 ## 0.3.31
 
 - Het venster klikt tijdens het slepen vast aan de schermranden, onthoudt de rand of hoek waar je het neerzet en keert daar terug na een herstart of formaatwijziging. Het blijft volledig binnen het scherm.

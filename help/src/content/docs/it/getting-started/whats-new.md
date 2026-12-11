@@ -8,6 +8,10 @@ Le note complete di ogni versione sono nella
 è inclusa in Moonpool, quindi descrive sempre la versione che esegui. Moonpool si aggiorna da
 solo; vedi [Aggiornamenti](/it/data/updating/).
 
+## 0.3.32
+
+- Corretto: l’angolo salvato poteva andare perso se la finestra si spostava mentre era premuto un pulsante del mouse o il tasto Windows, per esempio con Win+D. Ora lo cambiano solo il trascinamento, il ridimensionamento o Win+frecce.
+
 ## 0.3.31
 
 - La finestra si aggancia ai bordi dello schermo mentre la trascini, ricorda il bordo o l’angolo in cui la lasci e vi ritorna dopo un riavvio o un ridimensionamento. Resta interamente nello schermo.

@@ -8,6 +8,10 @@ Die vollständigen Hinweise zu jeder Version stehen auf der
 wird in Moonpool mitgeliefert und beschreibt daher immer die Version, die Sie ausführen. Moonpool
 aktualisiert sich selbst; siehe [Aktualisieren](/de/data/updating/).
 
+## 0.3.32
+
+- Behoben: Die gespeicherte Bildschirmecke konnte vergessen werden, wenn sich das Fenster bewegte, während eine Maustaste oder die Windows-Taste gedrückt war, etwa bei Win+D. Nur Ziehen, Größenändern oder Win+Pfeiltasten ändern sie jetzt.
+
 ## 0.3.31
 
 - Das Fenster rastet beim Ziehen an den Bildschirmrändern ein, merkt sich den Rand oder die Ecke, an der Sie es ablegen, und kehrt nach einem Neustart oder einer Größenänderung dorthin zurück. Es bleibt vollständig auf dem Bildschirm.

@@ -5,6 +5,10 @@ description: "了解 Moonpool 近幾個版本的變更、執行所需的環境�
 
 每個版本的完整說明都在專案的 [Releases 頁面](https://github.com/kjustinkeener/Moonpool/releases)上。這份說明隨 Moonpool 一起發行，所以它描述的永遠是你正在執行的版本。Moonpool 會自動更新；請參閱[更新](/zh-hant/data/updating/)。
 
+## 0.3.32
+
+- 修正：按住滑鼠按鍵或 Windows 鍵時視窗發生移動（例如 Win+D），可能使已記住的螢幕角落遺失。現在只有拖曳、調整大小或 Win+方向鍵會變更它。
+
 ## 0.3.31
 
 - 拖曳時視窗會貼齊螢幕邊緣，記住你放置的邊或角，並在重新啟動或調整大小後回到原處。視窗一律完整位於螢幕內。

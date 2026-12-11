@@ -8,6 +8,10 @@ The full notes for every release are on the project's
 Moonpool, so it always describes the version you run. Moonpool updates itself; see
 [Updating](/data/updating/).
 
+## 0.3.32
+
+- Fixed: the saved screen corner could be forgotten if the window moved while a mouse button or the Windows key was held, for example with Win+D. Only dragging, resizing or Win+arrows changes it now.
+
 ## 0.3.31
 
 - The window snaps to the edges of the screen as you drag it, remembers the edge or corner you leave it on, and returns there after a restart or resize. It stays fully inside the screen.

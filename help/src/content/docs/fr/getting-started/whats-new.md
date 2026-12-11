@@ -8,6 +8,10 @@ Les notes complètes de chaque version se trouvent sur la
 est livrée dans Moonpool : elle décrit donc toujours la version que vous utilisez. Moonpool se
 met à jour tout seul ; voir [Mises à jour](/fr/data/updating/).
 
+## 0.3.32
+
+- Corrigé : le coin mémorisé pouvait être oublié si la fenêtre bougeait pendant qu’un bouton de souris ou la touche Windows était enfoncé, par exemple avec Win+D. Seuls le glissement, le redimensionnement ou Win+flèches le modifient désormais.
+
 ## 0.3.31
 
 - La fenêtre s’aimante aux bords de l’écran pendant que vous la faites glisser, retient le bord ou le coin où vous la laissez et y revient après un redémarrage ou un redimensionnement. Elle reste entièrement à l’écran.

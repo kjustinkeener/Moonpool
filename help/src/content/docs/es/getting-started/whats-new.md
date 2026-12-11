@@ -8,6 +8,10 @@ Las notas completas de cada versión están en la
 distribuye dentro de Moonpool, así que siempre describe la versión que usas. Moonpool se actualiza solo;
 consulta [Actualización](/es/data/updating/).
 
+## 0.3.32
+
+- Corregido: la esquina guardada podía olvidarse si la ventana se movía con un botón del ratón o la tecla Windows pulsados, por ejemplo con Win+D. Ahora solo la cambian arrastrar, redimensionar o Win+flechas.
+
 ## 0.3.31
 
 - La ventana se ajusta a los bordes de la pantalla mientras la arrastras, recuerda el borde o la esquina donde la dejas y vuelve allí tras reiniciar o cambiar de tamaño. Queda siempre dentro de la pantalla.

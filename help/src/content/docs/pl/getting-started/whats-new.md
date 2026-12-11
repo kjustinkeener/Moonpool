@@ -7,6 +7,10 @@ Pełne informacje o każdym wydaniu znajdują się na [stronie Releases](https:/
 projektu. Ta pomoc jest dostarczana wraz z Moonpool, więc zawsze opisuje używaną wersję. Moonpool
 aktualizuje się samodzielnie; zob. [Aktualizacje](/pl/data/updating/).
 
+## 0.3.32
+
+- Naprawiono: zapisany róg ekranu mógł zostać zapomniany, gdy okno przesunęło się przy wciśniętym przycisku myszy lub klawiszu Windows, np. przy Win+D. Teraz zmienia go tylko przeciąganie, zmiana rozmiaru lub Win+strzałki.
+
 ## 0.3.31
 
 - Okno przyciąga się do krawędzi ekranu podczas przeciągania, zapamiętuje krawędź lub róg, w którym je zostawisz, i wraca tam po ponownym uruchomieniu lub zmianie rozmiaru. Zawsze mieści się na ekranie.
