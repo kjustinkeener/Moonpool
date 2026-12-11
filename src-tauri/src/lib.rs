@@ -4015,6 +4015,7 @@ pub fn run() {
                 // Restore the saved geometry (no-op -> config default on a missing or
                 // corrupt file). Do this before seeding last-good size below.
                 winstate::restore(&win);
+                winstate::install_drag_snap(&win);
                 // Seed the last-good size from the initial (restored) window size so
                 // a Win+D before any user resize still has something to re-assert to
                 // (otherwise a fresh-launch minimize leaves the collapsed sliver).
